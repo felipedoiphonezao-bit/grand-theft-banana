@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.1.4 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.1.5 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.save.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -329,28 +329,53 @@ function showMessages(){modal('Mensagens','<p>'+esc(S.event?'Evento: '+S.event.t
 function showBank(){modal('Banco digital','<p class="money">'+fmt(p().cash)+'</p><p>Saldo individual • Total ganho no jogo: '+fmt(metric('earned'))+'</p>','bank')}
 function showRadio(){modal('Rádio',buttons(['Desligado','Banana FM','Vice 80','Kong Rock'].map((n,i)=>item(n,S.radio===i?'Sintonizada':'Estação original','Selecionar',`setRadio(${i})`)).join('')),'radio')}
 function setRadio(i){S.radio=i;showRadio()}
-function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.1.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.1.5.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importSave(input){let f=input.files[0];if(!f)return;f.text().then(t=>{let v=JSON.parse(t);if(!Number.isFinite(v.time)||!Number.isFinite(v.clock)||!Number.isInteger(v.mission)||v.mission<0||v.mission>21||v.version!==1||!Array.isArray(v.chars)||v.chars.length!==3||!v.chars.every(c=>Object.hasOwn(zones,c.zone)&&(!c.room||layouts[c.zone].some(b=>b.id===c.room))&&Array.isArray(c.owned)&&c.owned.length&&[...c.owned,...(c.car?[c.car]:[])].every(v=>Object.hasOwn(carTypes,v.type)&&Array.isArray(v.cargo))&&c.ammo&&c.businesses&&Array.isArray(c.loot)&&Number.isInteger(c.wanted)&&c.wanted>=0&&c.wanted<=5)||!people[v.active]||!Array.isArray(v.visited)||!Array.isArray(v.unlocked)||!v.stats||!v.audio||!v.cooldowns||!Array.isArray(v.logs))throw Error('Save incompatível');resetGameState(v);log('Save importado.');updateUI()}).catch(()=>toast('Arquivo de save inválido.'))}
-function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.1.4</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
+function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.1.5</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
 function settings(){modal('Áudio', ['master','music','sfx'].map((k,i)=>'<div class="item"><label>'+['Geral','Música','Efeitos'][i]+'</label><input type="range" min="0" max="1" step="0.05" value="'+S.audio[k]+'" oninput="S.audio.\''+k+'\'=Number(this.value)" data-audio="'+k+'"></div>').join('')+'<button onclick="toggleSound();settings()">'+(S.audio.enabled?'Desligar som':'Ligar som')+'</button>','settings');document.querySelectorAll('[data-audio]').forEach(el=>{el.removeAttribute('oninput');el.oninput=()=>{S.audio[el.dataset.audio]=Number(el.value)}})}
 function toggleSound(){S.audio.enabled=!S.audio.enabled;$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';unlockAudio()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function round(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function line(x,y,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}function txt(s,x,y,size=12,c='#f8edcf',align='center'){ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
 const visuals=new WeakMap();function smooth(o){let v=visuals.get(o);if(!v||Math.abs(v.x-o.x)+Math.abs(v.y-o.y)>4){v={x:o.x,y:o.y};visuals.set(o,v)}v.x+=(o.x-v.x)*.34;v.y+=(o.y-v.y)*.34;return [(v.x+.5)*T,(v.y+.5)*T]}
 function drawHand(k){
- ctx.save();ctx.translate(9,6);
- if(k==='Granada'){
-   round(-3,-8,6,5,1,ink);circle(1,0,6,ink);circle(1,0,4.5,'#a6c354');rect(-3,-1,8,2,'#52613c');circle(4,-6,2,sun)
- }else if(k==='Banana dourada'){
-   ctx.beginPath();ctx.arc(4,-5,8,.2,2.65);ctx.lineWidth=6;ctx.strokeStyle=sun;ctx.stroke();circle(12,-4,2,ink)
- }else{
-   const [len,col]=({Pistola:[11,'#c1d8ec'],SMG:[14,'#65cdd4'],Fuzil:[20,'#84b975'],Escopeta:[19,'#d78a55'],'Lança-foguetes':[21,'#e26d57']})[k];
-   let h=k==='Lança-foguetes'?9:6;
-   round(-5,-h/2,len+3,h+1,2,ink);round(-4,1,5,6,1,ink);rect(-3,-h/2+1,len-1,2,col);
-   if(k!=='Pistola')round(-9,-2,6,6,1,col);
-   if(k==='SMG'||k==='Fuzil')rect(3,2,4,5,ink);
-   if(k==='Lança-foguetes')rect(13,-5,4,11,ink)
+ ctx.save();ctx.translate(8,5);ctx.rotate(-.13);
+ const dark='#161732',gold='#ffc143',cream='#fff5b3';
+ function gem(x,y,r,c){circle(x,y,r,dark);circle(x,y,r*.72,c);circle(x-r*.2,y-r*.25,r*.24,'#fff')}
+ function star(x,y,r){poly(cream,x,y-r,x+r*.23,y-r*.22,x+r,y,x+r*.23,y+r*.22,x,y+r,x-r*.23,y+r*.22,x-r,y,x-r*.23,y-r*.22)}
+ function panel(x,y,w,h,c){
+ round(x-1,y-1,w+2,h+2,2,dark);round(x,y,w,h,1.3,c);
+ rect(x+1,y+.3,w-2,1,'#fff9');rect(x+1,y+h-1.5,w-2,1.4,'#29164566')}
+ switch(k){
+ case 'Pistola':
+ panel(-4,-2,5,9,'#824967');panel(-5,-5,14,5,'#a5c9e6');panel(7,-5,3,5,gold);
+ gem(-2,-2,2.2,'#329fff');rect(1,-2,4,1,dark);break;
+ case 'SMG':
+ panel(-6,-4,17,7,'#1db9c0');panel(10,-3,5,5,'#525878');panel(2,1,4,6,'#3e648b');
+ rect(3,4,2,1,ice);for(let x=3;x<9;x+=2)line(x,-2,x-1,1,dark,1);
+ gem(-2,-1,3,ice);break;
+ case 'Fuzil':
+ poly(dark,-10,-4,0,-2,0,3,-10,6);poly('#6ab982',-9,-2,-4,-1,-4,2,-9,4);
+ panel(-4,-4,18,6,'#54976e');panel(14,-3,9,3,'#8495af');panel(19,-4,4,5,'#485173');
+ poly(dark,2,1,7,1,10,7,5,8);poly(gold,4,2,6,2,8,6,6,6);
+ panel(1,-7,7,3,'#374361');circle(7,-5.5,1.2,ice);rect(9,-2,4,2,gold);break;
+ case 'Escopeta':
+ poly(dark,-10,-2,1,-3,2,3,-10,7);poly('#da7049',-9,0,0,-2,0,2,-9,5);
+ panel(-3,-4,23,5,'#647696');line(2,-2,19,-2,dark,1);panel(6,0,10,4,'#ef8447');
+ for(let x=8;x<15;x+=2)rect(x,1,1,2,'#884435');gem(0,-1,2.7,gold);break;
+ case 'Lança-foguetes':
+ panel(-6,-5,23,9,'#e85663');panel(-8,-6,5,11,'#6a7494');panel(14,-6,5,11,'#7a82a6');
+ for(let i=0;i<3;i++)poly(gold,2+i*4,-4,5+i*4,-4,2+i*4,3,-1+i*4,3);
+ oval(18,-.5,2.4,5,dark);oval(18,-.5,1,3,'#ff9954');break;
+ case 'Banana dourada':
+ for(let [w,c] of [[10,'#693e26'],[8,'#e39818'],[6,gold]]){
+ ctx.beginPath();ctx.arc(5,-8,10,.2,2.65);ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
+ line(15,-7,14,-11,'#995a23',3);line(14,-11,16,-11,cream,2);line(1,0,7,0,cream,1.5);star(10,-7,3.5);star(5,7,2.5);break;
+ case 'Granada':
+ gem(6,-7,3,gold);panel(-2,-8,6,4,'#6e7594');circle(1,1,7,dark);circle(1,1,5.8,'#568342');circle(0,0,4.7,'#9fce52');
+ for(let i of [-1,3]){line(i,-4,i,6,'#35582a',1);line(-4,i,6,i,'#35582a',1)}
+ circle(-2,-2,1.4,cream);break
  }
- circle(-4,3,3.1,'#925f44');circle(-4,2,2.2,'#edb983');ctx.restore()
+ circle(-4,3,3.5,'#572e28');circle(-4,2.6,2.8,'#d78b57');circle(-4.4,2,2.1,'#ffd096');
+ ctx.restore()
 }
 function monkey(o,color='#879f88',player=false){let [x,y]=smooth(o),d=o.kind==='dancer'||player&&danceUntil>S.time;let bob=d?Math.sin(visualTime*8+x)*3:0;y+=bob;ctx.save();
  const size=player&&p().room?2:1;
