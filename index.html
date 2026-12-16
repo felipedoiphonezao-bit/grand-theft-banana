@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.4.2 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.4.3 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.save.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,7 +89,8 @@ function bankHere(){return ['bank','mega'].includes(roomType())}
 function bySafe(){return p().y===4&&p().x>=12&&p().x<=17}
 function bankGoal(){
  const q=roomSession;
- if((S.cooldowns[p().room]||0)>S.time)return 'Cofre vazio • '+Math.ceil(S.cooldowns[p().room]-S.time)+' s';
+ if(waitMessage(roomBuilding()))return waitMessage(roomBuilding());
+ if(q.paid)return 'Rodada encerrada • volte ao saguão';
  if(nearBonus())return q.quiet?'★ Modo furtivo ativo':'9 • Estrela furtiva';
  if(q.barrierHits<3)return 'Laser • 1 no painel ★'+(q.quiet?' • Furtivo':' • Sala opcional à direita');
  if(q.starAt!=null)return '★ Aguarde a animação';if(!q.barrierOpen)return q.blast!=null?'Parede rachando…':'Parede com estrela • 0 equipar granada • 2 usar';
@@ -437,7 +438,7 @@ if(p().car&&p().car.owner===S.active){let owned=getOwned(p().car.id);if(owned&&o
    if(b.type==='jewel'&&blocked(p().x,p().y)){p().x=14;p().y=15}
    if(bankHere()){
     if(roomSession.barrierOpen)roomSession.barrierHits=3;
-    if((S.cooldowns[b.id]||0)<=S.time&&roomSession.paid){Object.assign(roomSession,{paid:false,quiet:false,intro:false,barrierHits:0,barrierOpen:false,blast:null})}
+    if((S.cooldowns[b.id]||0)<=S.time&&roomSession.paid&&p().y>10){Object.assign(roomSession,{paid:false,quiet:false,intro:false,barrierHits:0,barrierOpen:false,blast:null})}
     if(blocked(p().x,p().y)||p().y<8&&!roomSession.barrierOpen){p().x=14;p().y=15}
    }
  }
@@ -476,7 +477,7 @@ if(a.wanted&&from&&!(a.inSight&&a.searchEnd!=null)){
  delete unit.roll;visuals.delete(unit);enemies.push(unit);spawnAt=S.time+3;
 }
 log('Chegou: '+zones[id].name);missionCheck()}
-function door(){if(race)return;if(p().room){let b=roomBuilding();if(b.type==='home')visuals.delete(p());p().room=null;p().x=b.door.x;p().y=b.door.y;danceUntil=0;spawnScene();sound('open');return}let b=nearestBuilding();if(!b){log('Aproxime-se da porta de um prédio.');return}if(p().car&&!['workshop','paint','garage'].includes(b.type)){log('Saia do carro primeiro (5).');return}p().room=b.id;p().x=14;p().y=17;spawnScene();sound('open');if(b.type==='workshop'||b.type==='paint'||b.type==='garage'){p().x=14;p().y=12}if(b.type==='race'){showRaces()}missionCheck('visit',b.type)}
+function door(){if(race)return;if(p().room){let b=roomBuilding(),collected=takeDisplay();if(b.type==='home')visuals.delete(p());p().room=null;p().x=b.door.x;p().y=b.door.y;danceUntil=0;spawnScene();if(collected)save(true);sound('open');return}let b=nearestBuilding();if(!b){log('Aproxime-se da porta de um prédio.');return}if(p().car&&!['workshop','paint','garage'].includes(b.type)){log('Saia do carro primeiro (5).');return}p().room=b.id;p().x=14;p().y=17;spawnScene();sound('open');if(b.type==='workshop'||b.type==='paint'||b.type==='garage'){p().x=14;p().y=12}if(b.type==='race'){showRaces()}missionCheck('visit',b.type)}
 function move(dx,dy){if(race){raceMove(dx,dy);return}let a=p(),x=a.x+dx,y=a.y+dy;if(roomType()==="home"&&y===16&&x>=13&&x<=16){door();return}if(x<0||x>=W||y<0||y>=H){if(a.room){if(y>=H&&a.x>=11&&a.x<=18)door();return}let d=x<0?'W':x>=W?'E':y<0?'N':'S',next=zones[a.zone].ex[d];if(next&&((d==='N'||d==='S')?a.x>=12&&a.x<=17:a.y>=7&&a.y<=12))visitZone(next,d);return}if(a.car&&!a.room&&(parkedAt(x,y)||blocked(x,y,true))){dent(a.car,currentCars.find(c=>c.x===x&&c.y===y));moveAt=S.time+.25;return}
 if(a.car&&parkedAt(x,y)||blocked(x,y,!!a.car)||currentCars.some(c=>c.flow&&((c.x===x&&c.y===y)||(c.flow.until>S.time&&c.flow.x===x&&c.flow.y===y))))return;if(a.car){
  let hit=[...currentNPC,...enemies].filter(o=>o.hp>0&&o.kind!=='heli'&&o.x===x&&o.y===y);
@@ -546,7 +547,7 @@ function drawMarks(o,player){
 function hitEntity(n,d,kind='bump'){if(!n||n.hp<=0)return;n.maxHp??=n.hp;n.hp=Math.max(0,n.hp-d);markHit(n,kind);n.flash=S.time+.2;particles.push({x:n.x,y:n.y,t:S.time+.25,c:'#f3c369'});if(n.hp<=0){if(n.kind==='heli')stat('helis');else stat('kos');if(n.kind==='citizen'||n.kind==='clerk'||n.kind==='dancer'){earn(rnd(20,70),'Recompensa arcade');crime()}else earn(rnd(20,50),'Recompensa arcade');n.deadAt=S.time;target=null}}
 function chooseTarget(range){let all=[...enemies,...currentNPC];if(target&&target.hp>0&&dist(p(),target)<=range)return target;return all.filter(n=>n.hp>0&&dist(p(),n)<=range).sort((a,b)=>(['cop','gang','soldier','heli'].includes(a.kind)?-2:0)+dist(p(),a)-dist(p(),b))[0]}
 function punch(){if(race||p().car)return;let a=p();if(bankHere()&&dist(a,{x:10,y:10})<=1&&roomSession.barrierHits<3){
- if((S.cooldowns[a.room]||0)>S.time){log(bankGoal());return}
+ if(roomSession.paid||(S.cooldowns[a.room]||0)>S.time){log(bankGoal());return}
  roomSession.barrierHits=3;sound('hit');log('★ Painel desativado.');save(true);return}let n=chooseTarget(2);if(n){hitEntity(n,20+a.force*.65,'punch');if(!['cop','gang','soldier','heli'].includes(n.kind))crime();sound('hit')}else if(a.room&&['bank','mega'].includes(roomType())){log('Use 3 para o desafio arcade do cofre.')}else sound('hit')}
 function fire(){let a=p(),g=guns[a.gun];if(!held(a)||held(a)!==a.gun||paused)return;if(race||!g||S.time<shootAt)return;if(!a.ammo[a.gun]){log('Sem munição. Compre na loja.');shootAt=S.time+.6;return}shootAt=S.time+g.delay;let n=chooseTarget(g.range);a.ammo[a.gun]--;sound(a.gun==='Lança-foguetes'?'boom':'shot');if(n){bullets.push({x:a.x,y:a.y,tx:n.x,ty:n.y,end:S.time+.13});hitEntity(n,g.damage,'shot')}else bullets.push({x:a.x,y:a.y,tx:clamp(a.x+((a.dir===1?1:a.dir===3?-1:0)*g.range),0,29),ty:clamp(a.y+((a.dir===0?-1:1)*3),0,19),end:S.time+.1});crime()}
 function itemName(k){return k==='SMG'?'Submetralhadora':k}
@@ -567,10 +568,11 @@ function grenade(){
  const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir];
  for(let i=0;i<5;i++){if(blocked(x+dx,y+dy))break;x+=dx;y+=dy}
  if(bankHere()&&a.y>=9&&!roomSession.barrierOpen){
+ if(roomSession.paid||waitMessage(roomBuilding())){log(bankGoal());return}
  if(roomSession.barrierHits<3||roomSession.blast!=null){log(bankGoal());return}
  if(a.x<13||a.x>16||a.y>14){log('Fique na faixa dourada em frente à estrela.');return}
  if(roomSession.starAt!=null)return;
- a.grenades--;a.hand=null;keys.delete('2');roomSession.starAt=S.time+3;if(!roomSession.quiet)crime();save(true);return
+ a.grenades--;a.hand=null;keys.delete('2');roomSession.starAt=S.time+3;if(!roomSession.quiet)markAlert();save(true);return
  }
  if(x===a.x&&y===a.y){log('Sem espaço para lançar.');return}
  a.grenades--;a.hand=null;keys.delete('2');
@@ -578,7 +580,7 @@ function grenade(){
 }
 function heal(){if(p().kits<=0){log('Sem kits médicos.');return}p().kits--;p().hp=Math.min(maxHP(),p().hp+50);recover(p());sound('open');log('Kit médico usado.')}
 function maxHP(){return 100+Math.floor(p().endurance/2)}
-function damage(n,kind='shot'){let a=p();if(a.car){a.car.hp-=n*((carTypes[a.car.type].base||a.car.type)==='Blindado'?.25:.65)/(1+a.car.armor*.25);if(a.car.hp<=0){syncCar();a.car=null;particles.push({x:a.x,y:a.y,t:S.time+.7,c:'#f0894f'});sound('boom');a.hp-=25;markHit(a,'bump');log('Veículo destruído.')}}else{a.hp-=n;markHit(a,kind)}if(a.hp<=0){a.hp=maxHP();delete a.marks;a.cash=Math.max(0,a.cash-50);a.car=null;a.wanted=0;resetSearch(a);a.gang=0;a.pendingPolice=null;visitZone('ouro');log('Você retornou ao hospital. Taxa de até M$ 50.');save(true)}}
+function damage(n,kind='shot'){let a=p();if(a.car){a.car.hp-=n*((carTypes[a.car.type].base||a.car.type)==='Blindado'?.25:.65)/(1+a.car.armor*.25);if(a.car.hp<=0){syncCar();a.car=null;particles.push({x:a.x,y:a.y,t:S.time+.7,c:'#f0894f'});sound('boom');a.hp-=25;markHit(a,'bump');log('Veículo destruído.')}}else{a.hp-=n;markHit(a,kind)}if(a.hp<=0){a.hp=maxHP();delete a.marks;a.cash=Math.max(0,a.cash-50);a.car=null;delete a.bagUntil;a.wanted=0;resetSearch(a);a.gang=0;a.pendingPolice=null;visitZone('ouro');log('Você retornou ao hospital. Taxa de até M$ 50.');save(true)}}
 function newPatrol(x,y,level){
  return {x,y,hp:level>=4?110:65,kind:level>=4?'soldier':'cop',patrol:true,type:'Sedã',color:'#243c60',dir:0,last:S.time,step:S.time+.15}
 }
@@ -719,15 +721,63 @@ function fleeTick(){
  n.x=x;n.y=y;break}
  }
 }
+function challengeKey(b){
+ return ['bank','mega','jewel'].includes(b.type)?b.id:b.id+'-arcade'
+}
+function waitMessage(b){
+ if(!b||!['shop','cafe','hotel','club','post','market','jewel','bank','mega'].includes(b.type))return '';
+ const key=challengeKey(b),left=Math.ceil((S.cooldowns[key]||0)-S.time);
+ if(left<=0)return '';
+ const text=S.retryKey?.[key]===S.cooldowns[key]?'Nova tentativa':b.type==='jewel'?'Joalheria recarregando':bankHere()?'Cofre vazio':'Caixa recarregando';
+ return text+' • '+left+' s'
+}
+function markAlert(){
+ if(p().pendingPolice||reportAt)return;
+ crime();
+ if(reportAt){
+ const a=p();
+ a.pendingPolice={at:reportAt,count:reportCount,job:a.room,gang:a.zone==='clan'};
+ }
+}
+function settleAlert(b,level){
+ const a=p(),pending=a.pendingPolice;
+ if(pending?.job===b.id){a.pendingPolice=null;reportAt=reportCount=0}
+ const credit=Math.min(roomSession.reported||0,a.zone==='clan'?a.gang:a.wanted);
+ if(level>credit)wantedAdd(level-credit);
+ roomSession.reported=0
+}
+function resolveReport(a){
+ const pending=a.pendingPolice;
+ if(pending?.job&&pending.job===a.room)roomSession.reported=reportCount;
+ if(pending?.gang){a.gang=clamp(a.gang+reportCount,0,5);a.lastSeen=S.time}
+ else if(pending){a.inSight=false;a.searchEnd=null;a.wanted=clamp(a.wanted+reportCount,0,5);a.lastSeen=S.time;sound('siren')}
+ else wantedAdd(reportCount);
+ a.pendingPolice=null;reportAt=reportCount=0
+}
+function takeDisplay(){
+ if(roomType()!=='jewel'||!roomSession.showcases)return false;
+ roomSession.showcases=false;
+ const value=roomSession.displayValue??500;
+ delete roomSession.displayValue;
+ addLoot(['Coleção da vitrine',value]);return true
+}
+function cancelPuzzle(q){
+ if(q!==puzzle)return;
+ puzzle=null;
+ if(q.finished)return;
+ S.retryKey??={};S.retryKey[q.key]=S.cooldowns[q.key]=S.time+12;
+ log((q.expired?'Tempo esgotado!':'Desafio cancelado.')+' Tente de novo em 12 s.');save(true)
+}
+
 function vault(b){
- const type=b.type,key=bankHere()||type==='jewel'?b.id:b.id+'-arcade';
+ const type=b.type,key=challengeKey(b);
  if(S.cooldowns[key]>S.time){log('Aguarde '+Math.ceil(S.cooldowns[key]-S.time)+' s.');return}
  const mega=type==='mega',bank=type==='bank',j=type==='jewel',market=type==='market';
  let stages=mega?['Sequência','Memória','Reflexos']:bank?['Memória','Reflexos']:j?['Memória']:['Sequência'];
  const extra=Math.random()<.22;
  if(extra)stages.push('Bônus relâmpago');
  const quiet=bankHere()&&roomSession.quiet;
- if(!quiet){panic();if(!p().pendingPolice)crime()}
+ if(!quiet){if(bank||j){if(!roomSession.reported)markAlert()}else crime();panic()}
  puzzle={id:b.id,key,type,quiet,extra,stages,phase:0,errors:0,amount:mega?15000:bank?5000:j?rnd(1000,2500):market?rnd(150,300):rnd(300,600),limit:mega?9:bank?12:j?15:market?24:20};
  beginStage()
 }
@@ -738,42 +788,42 @@ function beginStage(){
  q.hideAt=performance.now()+(q.memory?3000:0);q.deadline=q.hideAt+q.limit*1000;
  q.hidden=false;q.flip=performance.now()+1550;showPuzzle()
 }
-function prize(q){return Math.floor(q.amount*Math.max(.3,1-.1*q.errors))}
+function prize(q){return Math.floor(q.amount*Math.max(3,10-q.errors)/10)}
 function showPuzzle(){
  let q=puzzle,mode=q.mode;
  let preview=q.memory&&!q.hidden,focus=q.seq[q.input.length];
  let symbols=q.reflex?syms[focus]:q.seq.map((n,i)=>i<q.input.length?'✓':q.memory&&q.hidden?'?':syms[n]).join(' ');
- let note=q.reflex?'Clique no símbolo iluminado antes que ele mude.':preview?'Memorize os símbolos. Os botões vão liberar em 3 s.':q.memory?'Repita de memória.':'Repita da esquerda para a direita.';
+ let note=q.reflex?'Clique no símbolo iluminado antes que ele mude.':preview?'Memorize os símbolos até o contador zerar.':q.memory?'Repita de memória.':'Repita da esquerda para a direita.';
  modal(mode+' · '+(q.phase+1)+'/'+q.stages.length,
- (q.type==='jewel'?'<canvas id="react140" width="480" height="106" style="width:min(100%,400px);aspect-ratio:480/106;margin:auto;border-radius:9px"></canvas>':'')+'<p style="color:#ffce75">'+(q.quiet?'★ Modo furtivo':'! NPCs em alerta')+(q.extra?' • Rodada surpresa':'')+'</p><p>'+note+'</p><div class="symbol">'+symbols+'</div><p><b id="timer140">'+q.limit+' s</b> • '+fmt(prize(q))+' • '+q.errors+' erros • '+q.input.length+'/'+q.seq.length+'</p><div class="grid">'+syms.map((s,i)=>'<button '+(preview?'disabled':'')+' class="'+(q.reflex&&i===focus?'primary':'')+'" style="font-size:25px" onclick="puzzleKey('+i+')">'+s+'</button>').join('')+'</div>','puzzle',()=>{puzzle=null})
+ (q.type==='jewel'?'<canvas id="react140" width="480" height="106" style="width:min(100%,400px);aspect-ratio:480/106;margin:auto;border-radius:9px"></canvas>':'')+'<p style="color:#ffce75">'+(q.quiet?'★ Modo furtivo':'! NPCs em alerta')+(q.extra?' • Rodada surpresa':'')+'</p><p>'+note+'</p><div class="symbol">'+symbols+'</div><p><b id="timer140">'+q.limit+' s</b> • '+fmt(prize(q))+' • '+q.errors+' erros • '+q.input.length+'/'+q.seq.length+'</p><div class="grid">'+syms.map((s,i)=>'<button '+(preview?'disabled':'')+' class="'+(q.reflex&&i===focus?'primary':'')+'" style="font-size:25px" onclick="puzzleKey('+i+')">'+s+'</button>').join('')+'</div>','puzzle',()=>cancelPuzzle(q))
 }
 function puzzleClock(){
  const q=puzzle;if(!q||modalKind!=='puzzle')return;
  let now=performance.now();
- if(now>=q.deadline){S.cooldowns[q.key]=S.time+12;closeModal();log('Tempo esgotado! Tente de novo em 12 s.');sound('bad');return}
+ if(now>=q.deadline){q.expired=true;closeModal();sound('bad');return}
  if(q.memory&&!q.hidden&&now>=q.hideAt){q.hidden=true;showPuzzle()}
  if(q.reflex&&now>=q.flip){q.errors++;q.flip=now+1550;q.seq[q.input.length]=(q.seq[q.input.length]+rnd(1,5))%6;showPuzzle()}
  $('timer140').textContent=(q.memory&&!q.hidden?'Memorize · '+Math.ceil((q.hideAt-now)/1000):Math.ceil((q.deadline-now)/1000))+' s'
 }
 function puzzleKey(i){
- puzzleClock();let q=puzzle;
- if(!q||q.id!==p().room||q.memory&&!q.hidden||modalKind!=='puzzle')return;
- if(i!==q.seq[q.input.length]){q.errors++;sound('bad');if(q.memory){q.input=[];q.hidden=false;q.hideAt=performance.now()+1500}showPuzzle();return}
+ const before=puzzle?.flip;puzzleClock();let q=puzzle;if(q?.reflex&&q.flip!==before)return;
+ if(!q||!Number.isInteger(i)||i<0||i>=syms.length||q.id!==p().room||q.memory&&!q.hidden||modalKind!=='puzzle')return;
+ if(i!==q.seq[q.input.length]){q.errors++;sound('bad');if(q.memory){q.input=[];q.hidden=false;q.hideAt=performance.now()+1500;q.deadline+=1500}showPuzzle();return}
  q.input.push(i);sound('open');q.flip=performance.now()+1550;
  if(q.input.length<q.seq.length){showPuzzle();return}
  if(++q.phase<q.stages.length){beginStage();return}
  let b=roomBuilding(),mega=q.type==='mega',bank=bankHere(),j=q.type==='jewel',value=prize(q);
  if(bank&&(!roomSession.barrierOpen||!bySafe()||roomSession.paid)){closeModal();return}
- closeModal();S.cooldowns[q.key]=S.time+(mega?rnd(300,600):j?rnd(180,300):bank?120:50);
+ q.finished=true;closeModal();if(S.retryKey)delete S.retryKey[q.key];S.cooldowns[q.key]=S.time+(mega?rnd(300,600):j?rnd(180,300):bank?120:50);
  p().bagUntil=S.time+(mega?45:bank?32:j?23:12);
  if(j){
  let half=Math.floor(value/2);roomSession.showcases=true;roomSession.displayValue=value-half;
- addLoot(['Diamante da joalheria',half]);if(S.special){roomSession.showcases=false;addLoot(['Coleção da vitrine',value-half])}else log('Pressione 3 para recolher o restante das vitrines.')
+ addLoot(['Diamante da joalheria',half]);if(S.missionActive&&S.mission===5){takeDisplay();missionCheck('jewelWin')}else log('Pressione 3 para recolher o restante das vitrines.')
  }else{
  if(bank)roomSession.paid=true;
  earn(value,bank?'Cofre':'Caixa');if(mega)stat('mega')
  }
- if(!q.quiet){robberyReport(b);if(bank||j)wantedAdd(mega?3:2)}
+ if(!q.quiet){robberyReport(b);if(bank||j)settleAlert(b,mega?3:2)}
  if(bank||j)stat('vault');
  save(true);startSpecial()
 }
@@ -781,7 +831,8 @@ function rob(){
  if(race||p().car||paused)return;let b=roomBuilding();
  if(!b){log('Entre em um estabelecimento primeiro.');return}
  if(bankHere()&&(!roomSession.barrierOpen||!bySafe()||roomSession.paid)){log(bankGoal());return}
- if(b.type==='jewel'&&roomSession.showcases){roomSession.showcases=false;addLoot(['Coleção da vitrine',roomSession.displayValue||500]);panic();save(true);startSpecial();return}
+ if(takeDisplay()){save(true);return}
+ if(waitMessage(b)){log(waitMessage(b));return}
  if(!['shop','market','cafe','hotel','club','post','bank','mega','jewel'].includes(b.type)){log('Nenhum desafio disponível aqui.');return}
  if(b.type==='mega'&&!roomSession.intro){
  roomSession.intro=true;cutscene('Megabanco • A estrela de ouro',[[S.active,'Quinze mil bananas. E só três rodadas.'],[(S.active+1)%3,'Você esqueceu a rodada surpresa…'],[S.active,'Agora você me conta?!']],()=>vault(b));return}
@@ -868,7 +919,7 @@ function interact(){if(race)return;
  let b=roomBuilding();if(!b){if(S.event?.zone===p().zone&&!S.event.claimed&&dist(p(),{x:18,y:12})<=3){let e=S.event;if(e.type==='Mercadoria misteriosa'){e.claimed=true;addLoot(lootTypes[6]);return}if(e.type==='Desconto na loja'){e.claimed=true;p().kits+=3;log('Promoção: recebeu 3 kits.');return}if(e.type==='Corrida especial'){e.claimed=true;showRaces();return}if(e.type==='Movimento de gangue'){e.claimed=true;for(let i=0;i<3;i++)enemies.push({x:20+i,y:12,hp:60,kind:'gang',last:S.time,step:S.time});log('Arena rival temporária!');return}if(e.type==='Carro raro'){
  const spot=[[18,12],[18,11],[17,12],[19,12],[18,13],[17,11],[19,11]].find(([x,y])=>!blocked(x,y)&&!parkedAt(x,y)&&dist(p(),{x,y})>0&&!currentNPC.some(n=>n.x===x&&n.y===y));
  if(!spot){log('Sem vaga livre. Tente de novo.');return}
- e.claimed=true;e.parked={...newCar('Supercarro',-1,'#e6bf44'),x:spot[0],y:spot[1]};currentCars.push(e.parked);log('Carro raro disponível.');return}}let n=[chatter?.n,chatter?.partner,...currentNPC].find(n=>n?.hp>0&&!(n.fearUntil>S.time)&&dist(p(),n)<=2);if(n){askResident(n);return}log('Entre num prédio com 4 ou converse perto de um NPC.');return}switch(b.type){case 'shop':case 'market':case 'post':case 'cafe':showShop();break;case 'arms':showArms();break;case 'yas':showYas();break;case 'garage':showGarage();break;case 'workshop':case 'paint':showWorkshop();break;case 'dealer':showDealer();break;case 'gym':showGym();break;case 'home':home();break;case 'hotel':modal('Hotel',buttons(item('Hospedagem','M$ 100 • recupera vida','Descansar','if(pay(100))rest()')+businessMenu(b)));break;case 'club':club();break;case 'race':showRaces();break;case 'hospital':modal('Hospital',buttons(item('Tratamento','M$ 100','Curar','if(pay(100)){p().hp=maxHP();recover(p());closeModal()}')));break;case 'bank':case 'mega':case 'jewel':modal(b.name,buttons(item('Cofre','Minigame de símbolos','Abrir desafio','closeModal();rob()')+(b.type!=='jewel'?item('ATM','Desafio arcade M$ 300','Interagir','closeModal();atm()'):'')));break;case 'base':case 'military':log('Desafio de arena: derrote os adversários.');break;default:log('Explore o interior.')}}
+ e.claimed=true;e.parked={...newCar('Supercarro',-1,'#e6bf44'),x:spot[0],y:spot[1]};currentCars.push(e.parked);log('Carro raro disponível.');return}}let n=[chatter?.n,chatter?.partner,...currentNPC].find(n=>n?.hp>0&&!(n.fearUntil>S.time)&&dist(p(),n)<=2);if(n){askResident(n);return}log('Entre num prédio com 4 ou converse perto de um NPC.');return}switch(b.type){case 'shop':case 'market':case 'post':case 'cafe':showShop();break;case 'arms':showArms();break;case 'yas':showYas();break;case 'garage':showGarage();break;case 'workshop':case 'paint':showWorkshop();break;case 'dealer':showDealer();break;case 'gym':showGym();break;case 'home':home();break;case 'hotel':modal('Hotel',buttons(item('Hospedagem','M$ 100 • recupera vida','Descansar','if(pay(100))rest()')+businessMenu(b)));break;case 'club':club();break;case 'race':showRaces();break;case 'hospital':modal('Hospital',buttons(item('Tratamento','M$ 100','Curar','if(pay(100)){p().hp=maxHP();recover(p());closeModal()}')));break;case 'bank':case 'mega':case 'jewel':modal(b.name,buttons(item(roomSession.showcases?'Vitrines':'Cofre',roomSession.showcases?'Restante da joalheria':waitMessage(b)||(bankHere()?bankGoal():'Minigame de símbolos'),roomSession.showcases?'Recolher':waitMessage(b)?'':'Abrir desafio','closeModal();rob()')+(b.type!=='jewel'?item('ATM','Desafio arcade M$ 300','Interagir','closeModal();atm()'):'')));break;case 'base':case 'military':log('Desafio de arena: derrote os adversários.');break;default:log('Explore o interior.')}}
 const circuits=[{name:'Circuito de Ouro Velho',zone:'ouro',prize:500,color:'#82965f',turns:[[4,4],[25,4],[25,15],[4,15]]},{name:'Rally Industrial',zone:'industrial',prize:1000,color:'#a69b7b',turns:[[4,4],[25,4],[25,10],[19,10],[19,16],[4,16]]},{name:'Circuito Clandestino',zone:'clan',prize:2000,color:'#9a8762',turns:[[4,4],[15,4],[15,8],[25,8],[25,16],[4,16]]},{name:'Grande Prêmio de Vice City',zone:'vice',prize:5000,color:'#759c86',turns:[[4,3],[25,3],[25,16],[17,16],[17,10],[10,10],[10,16],[4,16]]}];
 function showRaces(){if(race)return;modal('Circuitos de corrida','<p>Vence quem completar 3 voltas primeiro • use WASD para alcançar os pontos dourados na ordem. Carro pessoal ou emprestado.</p>'+buttons(circuits.map((r,i)=>item(r.name,fmt(r.prize)+' • '+r.turns.length+' checkpoints','Correr',`startRace(${i})`)).join('')),'races')}
 function racePosition(r){
@@ -896,7 +947,7 @@ function advanceRivals(r,dt){
 function startRace(i){if(race||!circuits[i])return;moveAt=S.time;let r=circuits[i];race={index:i,x:r.turns[0][0],y:r.turns[0][1],checkpoint:1,lap:1,dir:1,start:S.time,cpu:[4.1,4.45,4.8].map((speed,j)=>({speed:speed*(.96+.08*Math.random()),segment:0,x:r.turns[0][0],y:r.turns[0][1],dir:1,finished:false})),done:false};closeModal();log('Corrida iniciada! Siga os checkpoints dourados.');}
 function raceMove(dx,dy){let r=race;if(!r||r.done)return;let x=r.x+dx,y=r.y+dy,turns=circuits[r.index].turns;let near=turns.some((a,i)=>{let b=turns[(i+1)%turns.length];return x>=Math.min(a[0],b[0])-1&&x<=Math.max(a[0],b[0])+1&&y>=Math.min(a[1],b[1])-1&&y<=Math.max(a[1],b[1])+1});if(!near)return;r.x=x;r.y=y;r.dir=dx?dx>0?1:3:dy>0?2:0;let cp=turns[r.checkpoint];if(Math.abs(x-cp[0])+Math.abs(y-cp[1])<=1){r.checkpoint=(r.checkpoint+1)%turns.length;sound('open');if(r.checkpoint===1){r.lap++;if(r.lap>3)finishRace()}}}
 function finishRace(){if(!race)return;let r=race,elapsed=S.time-r.start,place=1+r.cpu.filter(c=>c.finished).length,win=place===1;stat('raceDone');if(win){earn(circuits[r.index].prize,'Vitória!');stat('race');S.raceWins=S.raceWins||[];if(!S.raceWins.includes(r.index))S.raceWins.push(r.index);checkTrophies()}race=null;save(true);modal(win?'🏁 Primeiro lugar!':'🏁 Corrida concluída','<p>Tempo: '+elapsed.toFixed(1)+'s • '+place+'º lugar de 4.</p><p>'+(win?'Prêmio: '+fmt(circuits[r.index].prize):'Tente melhorar seu tempo.')+'</p>','result');}
-function missionGoal(m){switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return 'Entre em '+B[m[3]][0]+'.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Colete uma mercadoria.';case 'deliver':return 'Entregue uma mercadoria ao Yasmonkey.';case 'base':return 'Conclua uma base rival.';case 'business':return 'Compre uma empresa.';case 'gym':return 'Treine na academia.';case 'mega':return 'Conclua o desafio do megacofre.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
+function missionGoal(m){switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return 'Entre em '+B[m[3]][0]+'.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Conclua o minigame de uma joalheria com a tecla 3.';case 'deliver':return 'Entregue uma mercadoria ao Yasmonkey.';case 'base':return 'Conclua uma base rival.';case 'business':return 'Compre uma empresa.';case 'gym':return 'Treine na academia.';case 'mega':return 'Conclua o desafio do Megabanco em Vice City.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
 function cutscene(title,lines,done){let i=0;let show=()=>{let l=lines[i];modal(title,'<div class="scene"><div class="faces">'+[...new Set(lines.map(line=>line[0]))].map(j=>'<span style="filter:drop-shadow(0 0 12px '+people[j].color+');opacity:'+(j===l[0]?1:.45)+'">'+portrait(j,j===l[0])+'</span>').join('')+'</div><b style="color:'+people[l[0]].color+'">'+people[l[0]].name+'</b><p>'+esc(l[1])+'</p><small>'+ (i+1)+'/'+lines.length+' • ENTER para avançar</small></div><div class="foot"><button class="primary" id="nextScene">Continuar</button><button id="skipScene">Pular cena</button></div>','cutscene',()=>done?.());$('nextScene').onclick=()=>{if(++i>=lines.length){closeModal()}else show()};$('skipScene').onclick=closeModal;};show()}
 function showMissions(){if(race||switching)return;if(S.mission>=21){modal('Campanha concluída','<p>Final: '+(S.ending==='good'?'Irmãos até o fim':'Um império solitário')+'</p><p>Modo livre disponível. Você pode rever a decisão final e obter o outro troféu sem alterar o save principal.</p><button onclick="decision(true)">Repetir decisão final</button>','missions');return}let m=missionDefs[S.mission];modal(m[0]+' • '+m[1],'<p>'+esc(m[4])+'</p><p><b>Objetivo:</b> '+esc(missionGoal(m))+'</p><p>Missão '+(S.mission+1)+'/21 • '+(S.missionActive?'Em andamento':'Disponível')+'</p><button class="primary" onclick="startMission()">'+(S.missionActive?'Retomar':'Iniciar missão')+'</button>','missions')}
 const storyLines=[
@@ -928,14 +979,14 @@ function storyScene(i){
  return [...storyLines[i],[storyLines[i][0][0],missionGoal(missionDefs[i])]]
 }
 function startMission(){let m=missionDefs[S.mission];if(!m)return;if(S.missionActive){closeModal();if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();return}closeModal();let idx=S.mission;cutscene(m[0]+' — '+m[1],storyScene(idx),()=>{if(S.mission!==idx)return;S.missionActive=true;S.missionBase=metric(m[2]);if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();else missionCheck();save(true)})}
-function missionCheck(kind,val){if(!S.missionActive||S.mission>=21)return;let m=missionDefs[S.mission],k=m[2],ok=k==='reach'?p().zone===m[3]&&!p().room:k==='visit'?kind==='visit'&&val===m[3]:k==='switch'?S.active===m[3]:['race','loot','deliver','base','business','gym','mega'].includes(k)?metric(k)>=S.missionBase+m[3]:false;if(ok)completeMission()}
+function missionCheck(kind,val){if(!S.missionActive||S.mission>=21)return;let m=missionDefs[S.mission],k=m[2],ok=k==='loot'?kind==='jewelWin':k==='reach'?p().zone===m[3]&&!p().room:k==='visit'?kind==='visit'&&val===m[3]:k==='switch'?S.active===m[3]:['race','deliver','base','business','gym','mega'].includes(k)?metric(k)>=S.missionBase+m[3]:false;if(ok)completeMission()}
 let specialTime=0;
 function startSpecial(){
  const q=S.special;
  if(!q||q.home)return;
  let a=p();a.zone=person().home;
  a.room=layouts[a.zone].find(b=>b.type==='home').id;
- a.x=14;a.y=12;a.dir=0;a.wanted=a.gang=0;a.pendingPolice=null;resetSearch(a);
+ a.x=14;a.y=12;a.dir=0;delete a.bagUntil;a.wanted=a.gang=0;a.pendingPolice=null;resetSearch(a);
  if(!S.visited.includes(a.zone))S.visited.push(a.zone);
  q.home=true;specialTime=0;keys.clear();spawnScene();checkTrophies();updateUI();save(true)
 }
@@ -996,9 +1047,9 @@ function showMessages(){modal('Mensagens',bulletinList()+'<p>'+esc(S.event?'Even
 function showBank(){modal('Banco digital','<p class="money">'+fmt(p().cash)+'</p><p>Saldo individual • Total ganho no jogo: '+fmt(metric('earned'))+'</p>','bank')}
 function showRadio(){modal('Rádio',buttons(['Desligado','Banana FM','Vice 80','Kong Rock'].map((n,i)=>item(n,S.radio===i?'Sintonizada':'Estação original','Selecionar',`setRadio(${i})`)).join('')),'radio')}
 function setRadio(i){S.radio=i;showRadio()}
-function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.4.2.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.4.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importSave(input){let f=input.files[0];if(!f)return;f.text().then(t=>{let v=compactSave(JSON.parse(t));if(!Number.isFinite(v.time)||!Number.isFinite(v.clock)||!Number.isInteger(v.mission)||v.mission<0||v.mission>21||v.version!==1||!Array.isArray(v.chars)||v.chars.length!==3||!v.chars.every(c=>Object.hasOwn(zones,c.zone)&&(!c.room||layouts[c.zone].some(b=>b.id===c.room))&&Array.isArray(c.owned)&&c.owned.length&&[...c.owned,...(c.car?[c.car]:[])].every(v=>Object.hasOwn(carTypes,v.type)&&Array.isArray(v.cargo))&&c.ammo&&c.businesses&&Array.isArray(c.loot)&&Number.isInteger(c.wanted)&&c.wanted>=0&&c.wanted<=5)||!people[v.active]||!Array.isArray(v.visited)||!Array.isArray(v.unlocked)||!v.stats||!v.audio||!v.cooldowns||!Array.isArray(v.logs))throw Error('Save incompatível');resetGameState(v);log('Save importado.');updateUI()}).catch(()=>toast('Arquivo de save inválido.'))}
-function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.4.2</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
+function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.4.3</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
 function settings(){modal('Áudio', ['master','music','sfx'].map((k,i)=>'<div class="item"><label>'+['Geral','Música','Efeitos'][i]+'</label><input type="range" min="0" max="1" step="0.05" value="'+S.audio[k]+'" oninput="S.audio.\''+k+'\'=Number(this.value)" data-audio="'+k+'"></div>').join('')+'<button onclick="toggleSound();settings()">'+(S.audio.enabled?'Desligar som':'Ligar som')+'</button>','settings');document.querySelectorAll('[data-audio]').forEach(el=>{el.removeAttribute('oninput');el.oninput=()=>{S.audio[el.dataset.audio]=Number(el.value)}})}
 function toggleSound(){S.audio.enabled=!S.audio.enabled;$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';unlockAudio()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function round(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function line(x,y,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}function txt(s,x,y,size=12,c='#f8edcf',align='center'){ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
@@ -1619,7 +1670,7 @@ function draw(){
  ctx.save();ctx.translate(480,320);ctx.scale(1.31,1.31);ctx.translate(-480,-292);drawScene();ctx.restore()
 }
 function drawScene(){ctx.lineCap='round';ctx.lineJoin='round';ctx.clearRect(0,0,C.width,C.height);if(race){drawRace();return}if(p().room)drawRoom();else drawOutside();drawFinds();for(let n of currentNPC)monkey(n,n.kind==='dancer'?['#e977b7','#82d4ab','#b996dc','#ecbd78'][Math.abs(n.x)%4]:['#cd7255','#568bac','#59ac8c','#d9ab47','#935b95'][(n.look??=(Math.abs(n.x+2*n.y)%5))]);for(let n of enemies){if(n.patrol){if(n.hp>0)drawPatrol(n);continue}if(n.kind==='heli'&&n.hp>0){let [x,y]=smooth(n);circle(x,y+8,22,'#0003');round(x-11,y-15,22,33,7,'#535c4b');rect(x-5,y+13,10,22,'#535c4b');line(x-28*Math.cos(visualTime*25),y-28*Math.sin(visualTime*25),x+28*Math.cos(visualTime*25),y+28*Math.sin(visualTime*25),'#b3b6ac',3);txt('✦',x,y-24,13,'#e7d17b')}else monkey(n,n.kind==='gang'?'#a45b50':n.kind==='soldier'?'#7b875b':'#526f9c')}for(let b of bullets)if(b.end>S.time)line((b.x+.5)*T,(b.y+.5)*T,(b.tx+.5)*T,(b.ty+.5)*T,'#f7d17a',2);for(let b of placed){circle((b.x+.5)*T,(b.y+.5)*T,7,'#d5b660');txt(Math.ceil(b.end-S.time),(b.x+.5)*T,(b.y+.5)*T-12,13)}for(let b of particles){circle((b.x+.5)*T,(b.y+.5)*T,10+Math.sin(visualTime*9)*7,b.c+'99')}if(p().car)carDraw({...p().car,x:p().x,y:p().y},true,driverPose());else monkey(p(),person().color,true);if(!p().room){let dark=(S.clock%1440<360||S.clock%1440>1140);if(dark)rect(0,0,C.width,C.height,'#0d1b3a44');streetLife(dark);if(S.event?.zone===p().zone){if(!S.event.claimed){circle(18.5*T,12.5*T,13,'#f7d36c');txt('!',18.5*T,12.5*T,19,'#352a16')}round(300,55,360,26,5,'#302b15d9');txt('EVENTO • '+S.event.type,480,68,13,'#f8d47e')}}if(switching){let t=(performance.now()-switching.start)/1500;rect(0,0,C.width,C.height,`rgba(7,14,11,${Math.sin(Math.PI*clamp(t,0,1))*.94})`);txt('TROCANDO PARA '+people[switching.to].name.toUpperCase(),480,320,23,people[switching.to].color)}}
-function updateUI(){let a=p(),m=missionDefs[S.mission],b=roomBuilding();$('place').textContent=race?circuits[race.index].name:zones[a.zone].name+(b?' • '+b.name:'');let hh=Math.floor(S.clock%1440/60),mm=Math.floor(S.clock%60);$('clock').textContent='Dia '+(1+Math.floor(S.clock/1440))+' • '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('money').textContent=fmt(a.cash);$('stars').textContent='★'.repeat(a.wanted)+'☆'.repeat(5-a.wanted)+(a.gang?' • G'+a.gang:'')+(a.wanted&&a.searchEnd!=null?' • Busca '+Math.max(0,Math.ceil(a.searchEnd-S.time-1e-7))+'s':'');$('name').textContent=person().name;$('name').style.color=person().color;$('life').textContent=Math.ceil(a.hp)+'/'+maxHP()+' HP';$('hpbar').style.width=clamp(a.hp/maxHP()*100,0,100)+'%';$('gear').textContent=(held(a)?itemName(held(a))+(held(a)==='Granada'?' [2] Lançar':' • '+a.ammo[a.gun]+' munições'):'Mãos livres [0]')+' • Granadas: '+a.grenades+' • Kits: '+a.kits+(a.car?' • '+a.car.type+' N'+tier(a.car.type)+' '+Math.max(0,Math.ceil(a.car.hp))+' HP':'');$('missionTitle').textContent=m?m[0]+' — '+m[1]:'História concluída';$('objective').textContent=m?(S.missionActive?missionGoal(m):'Inicie a próxima missão.'):'Modo livre • final '+(S.ending==='good'?'bom':'ruim');$('progress').style.width=(S.mission/21*100)+'%';$('worldStat').textContent=S.visited.length+'/'+regionCount+' regiões';$('trophyStat').textContent='🏆 '+S.unlocked.length+'/40';$('eventStat').textContent=S.event?S.event.type+' • '+zones[S.event.zone].name:'Nenhum evento ativo';const found=nearbyFind();$('hint').textContent=found?'E • Pegar '+found.loot[0]+' • '+fmt(found.loot[1]):race?'WASD • Siga os checkpoints':danceUntil>S.time?'Dançando • '+Math.ceil(danceUntil-S.time)+'s':bankHere()?bankGoal()+' • 4 sair':b?b.name+' • 9 interagir • 4 sair'+(['bank','mega','jewel'].includes(b.type)?' • 3 desafio'+(bankHere()?' • '+bankGoal():''):''):nearestBuilding()?'4 — Entrar em '+nearestBuilding().name:'WASD • 4 entrar • M celular • TAB trocar';$('log').innerHTML=S.logs.slice(0,7).map(x=>'<div>'+esc(x)+'</div>').join('')}
+function updateUI(){let a=p(),m=missionDefs[S.mission],b=roomBuilding();$('place').textContent=race?circuits[race.index].name:zones[a.zone].name+(b?' • '+b.name:'');let hh=Math.floor(S.clock%1440/60),mm=Math.floor(S.clock%60);$('clock').textContent='Dia '+(1+Math.floor(S.clock/1440))+' • '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('money').textContent=fmt(a.cash);$('stars').textContent='★'.repeat(a.wanted)+'☆'.repeat(5-a.wanted)+(a.gang?' • G'+a.gang:'')+(a.wanted&&a.searchEnd!=null?' • Busca '+Math.max(0,Math.ceil(a.searchEnd-S.time-1e-7))+'s':'');$('name').textContent=person().name;$('name').style.color=person().color;$('life').textContent=Math.ceil(a.hp)+'/'+maxHP()+' HP';$('hpbar').style.width=clamp(a.hp/maxHP()*100,0,100)+'%';$('gear').textContent=(held(a)?itemName(held(a))+(held(a)==='Granada'?' [2] Lançar':' • '+a.ammo[a.gun]+' munições'):'Mãos livres [0]')+' • Granadas: '+a.grenades+' • Kits: '+a.kits+(a.car?' • '+a.car.type+' N'+tier(a.car.type)+' '+Math.max(0,Math.ceil(a.car.hp))+' HP':'');$('missionTitle').textContent=m?m[0]+' — '+m[1]:'História concluída';$('objective').textContent=m?(S.missionActive?missionGoal(m):'Inicie a próxima missão.'):'Modo livre • final '+(S.ending==='good'?'bom':'ruim');$('progress').style.width=(S.mission/21*100)+'%';$('worldStat').textContent=S.visited.length+'/'+regionCount+' regiões';$('trophyStat').textContent='🏆 '+S.unlocked.length+'/40';$('eventStat').textContent=S.event?S.event.type+' • '+zones[S.event.zone].name:'Nenhum evento ativo';const found=nearbyFind();$('hint').textContent=!race&&b?.type==='jewel'&&roomSession.showcases?'3 • Recolher vitrines • '+fmt(roomSession.displayValue??500):!race&&b&&waitMessage(b)?waitMessage(b)+' • 4 sair':found?'E • Pegar '+found.loot[0]+' • '+fmt(found.loot[1]):race?'WASD • Siga os checkpoints':danceUntil>S.time?'Dançando • '+Math.ceil(danceUntil-S.time)+'s':bankHere()?bankGoal()+' • 4 sair':b?b.name+' • 9 interagir • 4 sair'+(['bank','mega','jewel'].includes(b.type)?' • 3 desafio'+(bankHere()?' • '+bankGoal():''):''):nearestBuilding()?'4 — Entrar em '+nearestBuilding().name:'WASD • 4 entrar • M celular • TAB trocar';$('log').innerHTML=S.logs.slice(0,7).map(x=>'<div>'+esc(x)+'</div>').join('')}
 const controls=[['1','Soco',punch],['2','Usar na mão',useHand],['3','Desafio',rob],['4','Porta',door],['5','Veículo',carAction],['6','Loja',interact],['7','Curar',heal],['8','Guardar',putAway],['9','Interagir',interact],['0','Inventário',showInventory],['M','Celular',phone],['V','Solicitar carro',requestCar],['TAB','Trocar',switchMenu],['R','Rádio',showRadio],['E','Pegar item',collectFind],['T','Porta-malas',trunk],['B','Roupas',wardrobe]];const actions=Object.fromEntries(controls.map(([k,n,f])=>[k.toLowerCase(),f]));for(let [k,n,f] of controls){let b=document.createElement('button');b.innerHTML='<kbd>'+k+'</kbd> '+n;b.onclick=()=>{if(!S.special&&!cab&&!paused&&!switching&&(!race||k==='R')){f();updateUI()}};$('actions').append(b)}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(S.special){e.preventDefault?.();if(!e.repeat&&(k==='escape'||k==='enter'))specialInput(k==='escape');return}if(cab){e.preventDefault?.();if(!e.repeat&&k==='enter')skipCab();return}if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;if(['tab','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='escape'){if(switching||e.repeat)return;if(paused)closeModal();else if(race){race=null;log('Corrida abandonada.')}else menu();return}if(paused){if(k==='enter'&&modalKind==='cutscene'){e.preventDefault?.();if(!e.repeat)$('nextScene')?.click()}return}if(switching||e.repeat&&!keys.has(k))return;keys.add(k);if(!e.repeat&&actions[k]){if(race&&k!=='r')return;actions[k]();updateUI()}});window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(driveMotion&&steeringDir()<0)driveMotion.stopped=true});window.addEventListener('blur',()=>{keys.clear();save(true)});C.addEventListener('click',e=>{if(S.special){specialInput(false);return}if(cab){skipCab();return}let r=C.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(roomType()==='home'){x=15+(x-15)/1.31;y=292/32+(y-10)/1.31}target=[...enemies,...currentNPC].filter(n=>n.hp>0&&inActorRange(n,x,y)).sort((a,b)=>dist(p(),a)-dist(p(),b))[0]||null;C.focus()});$('sound').onclick=toggleSound;$('saveBtn').onclick=()=>{syncCar();save()};$('menuBtn').onclick=menu;$('mapBtn').onclick=showMap;$('missionBtn').onclick=showMissions;$('trophyBtn').onclick=showTrophies;
 const steering={w:0,arrowup:0,d:1,arrowright:1,s:2,arrowdown:2,a:3,arrowleft:3};
@@ -1660,7 +1711,7 @@ function driverPose(){
 function tick(dt){let a=p();S.time+=dt;S.clock+=dt*3;if(race){if(a.wanted&&a.searchEnd!=null)a.searchEnd+=dt;advanceRivals(race,dt);driveStep(a);return}
  if(a.car)driveStep(a);
  else if(S.time>=moveAt){let d=steeringDir();if(d>=0){moveAt=S.time+.18-a.agility*.0007+(a.bagUntil>S.time?.055:0);move(...driveAxes[d])}}
- if(keys.has('2')&&held(a)===a.gun)fire();if(reportAt&&S.time>=reportAt){if(a.pendingPolice){a.inSight=false;a.searchEnd=null;a.wanted=clamp(a.wanted+reportCount,0,5);a.pendingPolice=null;a.lastSeen=S.time;sound('siren')}else wantedAdd(reportCount);reportAt=0;reportCount=0}bankUpdate();fleeTick();if(currentNPC.some(n=>n.gone))currentNPC=currentNPC.filter(n=>!n.gone);newsTick();trafficTick();respawnEnemies();tickNPC(dt);if(a.wanted===5){S.stats.five=(S.stats.five||0)+dt;if(S.stats.five>=300&&!S.unlocked.includes(9))checkTrophies()}for(let b of placed){if(b.end<=S.time&&!b.done){b.done=true;sound('boom');particles.push({x:b.x,y:b.y,t:S.time+.65,c:'#f3a956'});for(let n of [...currentNPC,...enemies])if(dist(n,b)<=4)hitEntity(n,110);if(dist(a,b)<=3)damage(35,'bump')}}placed=placed.filter(b=>!b.done);particles=particles.filter(b=>b.t>S.time);bullets=bullets.filter(b=>b.end>S.time);if(danceUntil&&(dancerIndex!==S.active||roomType()!=='club'))danceUntil=0;if(danceUntil&&S.active===2&&roomType()==='club')S.stats.dance=Math.min(60,(S.stats.dance||0)+Math.max(0,Math.min(dt,danceUntil-S.time+dt)));
+ if(keys.has('2')&&held(a)===a.gun)fire();if(reportAt&&S.time>=reportAt)resolveReport(a);bankUpdate();fleeTick();if(currentNPC.some(n=>n.gone))currentNPC=currentNPC.filter(n=>!n.gone);newsTick();trafficTick();respawnEnemies();tickNPC(dt);if(a.wanted===5){S.stats.five=(S.stats.five||0)+dt;if(S.stats.five>=300&&!S.unlocked.includes(9))checkTrophies()}for(let b of placed){if(b.end<=S.time&&!b.done){b.done=true;sound('boom');particles.push({x:b.x,y:b.y,t:S.time+.65,c:'#f3a956'});for(let n of [...currentNPC,...enemies])if(dist(n,b)<=4)hitEntity(n,110);if(dist(a,b)<=3)damage(35,'bump')}}placed=placed.filter(b=>!b.done);particles=particles.filter(b=>b.t>S.time);bullets=bullets.filter(b=>b.end>S.time);if(danceUntil&&(dancerIndex!==S.active||roomType()!=='club'))danceUntil=0;if(danceUntil&&S.active===2&&roomType()==='club')S.stats.dance=Math.min(60,(S.stats.dance||0)+Math.max(0,Math.min(dt,danceUntil-S.time+dt)));
  if(danceUntil&&S.time>=danceUntil){if(S.active===2){S.stats.dance=Math.ceil(S.stats.dance||0);checkTrophies()}danceUntil=0;log('Dança concluída!')}for(let ch of S.chars)for(let [id,o] of Object.entries(ch.businesses)){let b=findBuilding(id);if(b)o.balance+=bizIncome[b.type]*multip[o.level-1]*dt/60}if(S.time>=S.eventAt){let types=['Carro raro','Mercadoria misteriosa','Desconto na loja','Corrida especial','Movimento de gangue'];let zone=['ouro','clan','industrial','oeste','vice'][rnd(0,4)];S.event={type:types[rnd(0,4)],zone,until:S.time+120,claimed:false};S.eventAt=S.time+rnd(120,300);log('📱 '+S.event.type+' em '+zones[zone].name);sound('phone')}if(S.event&&S.time>S.event.until)S.event=null;music();if(S.time-saveAt>=12){saveAt=S.time;syncCar();save(true)}}
 function frame(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;visualTime+=dt;puzzleClock();if(S.special){specialFrame(dt);requestAnimationFrame(frame);return}if(cab){cabFrame(dt);requestAnimationFrame(frame);return}if(switching){if(!switching.changed&&now-switching.start>750){switching.changed=true;S.active=switching.to;if(!S.visited.includes(p().zone)){S.visited.push(p().zone);checkTrophies()}spawnScene();missionCheck();save(true)}if(now-switching.start>1500)switching=null}else if(!paused)tick(dt);draw();if(puzzle?.type==='jewel'&&modalKind==='puzzle')$('react140')?.getContext('2d').drawImage(C,220,162,480,106,0,0,480,106);crimeStrip();if(now-uiAt>130){uiAt=now;updateUI()}requestAnimationFrame(frame)}
 spawnScene();checkTrophies();updateUI();$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';requestAnimationFrame(frame);window.addEventListener('beforeunload',()=>{syncCar();save(true)});let hasSave=false;try{hasSave=!!localStorage.getItem(SAVE)}catch{}if(!hasSave&&!S.special){modal('🍌 Bem-vindo a Metropolis','<p>Três protagonistas. Uma cidade de macacos. Uma quantidade preocupante de bananas.</p><p>Use <b>WASD</b> para andar, <b>4</b> para entrar nos locais, <b>M</b> para celular e <b>TAB</b> para trocar de personagem. Comece a campanha pelo painel à direita ou explore livremente.</p><button class="primary" onclick="closeModal();save(true)">Jogar</button>','intro')}
