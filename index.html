@@ -596,7 +596,7 @@ function requestCar(){if(p().room||race){log('Solicite um veículo do lado de fo
 function getOwned(id){return p().owned.find(c=>c.id===id)}function syncCar(){let c=p().car;if(c&&c.owner===S.active){let o=getOwned(c.id);if(o&&o!==c)Object.assign(o,c)}}
 function deliverCar(i){let a=p(),c=a.owned[i];if(!c)return;if(a.car){log('Saia do veículo atual primeiro.');return}if(a.room&&roomType()!=='garage'){log('Retire o veículo do lado de fora ou na garagem.');return}delete c.lot;if(a.room&&roomType()==='garage'){if(c.hp<=0){if(!pay(150))return;c.hp=carTypes[c.type].hp+c.armor*70}a.car=c;parkInBay();closeModal();log('Veículo retirado. Use 4 para sair.');return}if(c.hp<=0){if(!pay(150))return;c.hp=carTypes[c.type].hp+c.armor*70}currentCars=currentCars.filter(v=>v.id!==c.id);let spots=[[a.x+1,a.y],[a.x-1,a.y],[a.x,a.y+1],[a.x,a.y-1]].filter(q=>!blocked(...q)&&!roadBusy(...q));let q=spots[0]||[a.x,a.y];c.x=q[0];c.y=q[1];currentCars.push(c);closeModal();log(c.type+' entregue. Pressione 5 perto dele.');}
 function showGarage(delivery=false){modal('Garagem pessoal',buttons(p().owned.map((c,i)=>item(c.type+' • Nível '+tier(c.type),Math.max(0,Math.floor(c.hp))+' HP • porta-malas '+c.cargo.length+'/'+carTypes[c.type].cap,delivery?'Solicitar':'Retirar',`deliverCar(${i})`)).join(''))+'<p>Veículos próprios preservam cor, melhorias e carga.</p>','garage')}
-function crime(){let a=p();if(megaBank()&&!roomSession.quiet)roomSession.alert=true;if(roomType()==='home')return;let witnesses=currentNPC.filter(n=>n.kind!=='guard'&&n.hp>0&&(a.room||dist(a,n)<=7));for(let n of witnesses)n.fearUntil=S.time+12;if(witnesses.length||['bank','mega','jewel','base','military'].includes(roomType())){if(!reportAt){reportAt=S.time+12;reportCount=1;log('Testemunhas alertadas! Denúncia em 12s.')}else reportCount=Math.min(2,reportCount+1)}if(reportAt&&(a.zone==='clan'||roomType()==='base')){
+function crime(){let a=p();if(megaBank()&&!roomSession.quiet)roomSession.alert=true;if(roomType()==='home')return;let witnesses=currentNPC.filter(n=>n.kind!=='guard'&&n.hp>0&&!n.gone&&(roomType()==='jewel'?dist(a,n)<=7:(a.room||dist(a,n)<=7)));if(roomType()==='jewel'){if(!witnesses.length)return;for(const n of witnesses)n.fearUntil=S.time+12;if(!reportAt){reportAt=S.time+12;reportCount=1;if(!a.wanted)a.chaseLimit=null;a.pendingPolice={at:reportAt,count:reportCount,source:'jewel',job:a.room};log('NPC denunciou a ocorrência na joalheria. Polícia avisada.')}return;}for(let n of witnesses)n.fearUntil=S.time+12;if(witnesses.length||['bank','mega','base','military'].includes(roomType())){if(!reportAt){reportAt=S.time+12;reportCount=1;log('Testemunhas alertadas! Denúncia em 12s.')}else reportCount=Math.min(2,reportCount+1)}if(reportAt&&(a.zone==='clan'||roomType()==='base')){
  if(!a.pendingPolice||a.pendingPolice.gang)a.pendingPolice={...a.pendingPolice,gang:true,origin:a.zone,at:reportAt,count:reportCount};
  else reportCount=a.pendingPolice.count
 }else if(reportAt){
@@ -872,7 +872,7 @@ function vault(b){
  const extra=!mega&&Math.random()<.22;
  if(extra)stages.push('Bônus relâmpago');
  const quiet=bankHere()&&roomSession.quiet;
- if(!quiet){if(bank||j){if(!roomSession.reported)markAlert()}else crime();panic()}
+ if(!quiet){if(bank){if(!roomSession.reported)markAlert()}else crime();panic()}
  puzzle={id:b.id,key,type,quiet,extra,stages,phase:0,errors:0,amount:mega?15000:bank?5000:j?rnd(1000,2500):market?rnd(150,300):rnd(300,600),limit:mega?9:bank?12:j?15:market?24:20};
  beginStage()
 }
@@ -890,7 +890,7 @@ function showPuzzle(){
  let symbols=q.reflex?syms[focus]:q.seq.map((n,i)=>i<q.input.length?'✓':q.memory&&q.hidden?'?':syms[n]).join(' ');
  let note=q.reflex?'Clique no símbolo iluminado antes que ele mude.':preview?'Memorize os símbolos até o contador zerar.':q.memory?'Repita de memória.':'Repita da esquerda para a direita.';
  modal(mode+' · '+(q.phase+1)+'/'+q.stages.length,
- (q.type==='jewel'?'<canvas id="react140" width="480" height="106" style="width:min(100%,400px);aspect-ratio:480/106;margin:auto;border-radius:9px"></canvas>':'')+'<p style="color:#ffce75">'+(q.type==='control'?'★ Sala de controle':q.quiet?'★ Modo furtivo':'! NPCs em alerta')+(q.extra?' • Rodada surpresa':'')+'</p><p>'+note+'</p><div class="symbol">'+symbols+'</div><p><b id="timer140">'+q.limit+' s</b> • '+(q.type==='control'?'Estrela':'Espólios '+fmt(prize(q)))+' • '+q.errors+' erros • '+q.input.length+'/'+q.seq.length+'</p><div class="grid">'+syms.map((s,i)=>'<button '+(preview?'disabled':'')+' class="'+(q.reflex&&i===focus?'primary':'')+'" style="font-size:25px" onclick="puzzleKey('+i+')">'+s+'</button>').join('')+'</div>','puzzle',()=>cancelPuzzle(q))
+ (q.type==='jewel'?'<canvas id="react140" width="480" height="106" style="width:min(100%,400px);aspect-ratio:480/106;margin:auto;border-radius:9px"></canvas>':'')+'<p style="color:#ffce75">'+(q.type==='control'?'★ Sala de controle':q.quiet?'★ Modo furtivo':q.type==='jewel'?(p().pendingPolice?.source==='jewel'||roomSession.reported?'! Ocorrência denunciada':'Sem denúncia registrada'):'! NPCs em alerta')+(q.extra?' • Rodada surpresa':'')+'</p><p>'+note+'</p><div class="symbol">'+symbols+'</div><p><b id="timer140">'+q.limit+' s</b> • '+(q.type==='control'?'Estrela':'Espólios '+fmt(prize(q)))+' • '+q.errors+' erros • '+q.input.length+'/'+q.seq.length+'</p><div class="grid">'+syms.map((s,i)=>'<button '+(preview?'disabled':'')+' class="'+(q.reflex&&i===focus?'primary':'')+'" style="font-size:25px" onclick="puzzleKey('+i+')">'+s+'</button>').join('')+'</div>','puzzle',()=>cancelPuzzle(q))
 }
 function puzzleClock(){
  const q=puzzle;if(!q||modalKind!=='puzzle')return;
@@ -925,7 +925,7 @@ function puzzleKey(i){
  for(let j=0;j<bags;j++)addLoot([mega?'Bolsa do Megabanco':bank?'Bolsa do banco':'Espólios de '+b.name,Math.floor(value/bags)+(j<value%bags?1:0)]);
  if(mega)stat('mega')
  }
- if(!q.quiet){robberyReport(b);if(bank||j)settleAlert(b,mega?3:2)}
+ if(!q.quiet){robberyReport(b);if(bank)settleAlert(b,mega?3:2)}
  if(bank||j)stat('vault');
  save(true);startSpecial()
 }
