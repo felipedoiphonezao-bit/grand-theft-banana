@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.4.6 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.4.7 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.save.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +62,7 @@ const regionCount=Object.keys(zones).length;
 const lists={ouro:['workshop','bank','shop','market','hotel','cafe','home','garage','warehouse','military','gym','dealer','race'],clan:['arms','base','yas','home','garage','dealer','military','warehouse','race','shop'],industrial:['paint','hospital','shop','market','home','military','base','workshop','race','warehouse'],oeste:['bank','arms','shop','market','military','base','garage','gym','hotel'],vice:['mega','jewel','jewel','dealer','arms','home','club','military','hotel','race','paint','garage','gym'],vn:['shop','garage','base'],va:['workshop','shop','base'],vb:['market','garage','bank'],vp:['post','market','workshop']};
 lists.clan.push('bank');lists.industrial.push('bank');for(const id of ['ouro','industrial','oeste','clan'])lists[id].push('jewel');const layouts={};for(const [id,z] of Object.entries(zones)){let bs=[];let slots=[];for(let y of [1,5,14])for(let x of [1,7,19,25])slots.push({x,y,w:4,h:3});slots.push({x:1,y:18,w:4,h:1},{x:25,y:18,w:4,h:1});(lists[id]||[]).forEach((type,i)=>{let s=slots[i];if(id==='ouro'&&i===13)s.h=2;let door={x:s.x+1,y:s.y+s.h};if(s.y===14||s.y===18)door={x:s.x+1,y:s.y-1};bs.push({...s,door,type,id:id+'-'+i,name:type==='home'?(id==='vice'?'Mansão Michael':id==='ouro'?'Casa Franklin':id==='clan'?'Casa Trevor':'Refúgio'):B[type][0]+(type==='jewel'?' '+(({ouro:'Imperial',clan:'Ônix',industrial:'Platina',oeste:'Sol'})[id]||(i===1?'Aurora':'Diamante')):'')})});layouts[id]=bs;}
 const missionDefs=[
-['Prólogo','A banana desaparecida','reach','oeste','Nove anos antes, uma equipe se separou. Hoje um velho segredo retorna.'],['Capítulo 1','Uma nova oportunidade','reach','ouro','Franklin quer sair da rotina. Uma proposta o leva ao centro.'],['Capítulo 1','Rodas de ouro','visit','dealer','O primeiro contato de Franklin trabalha com carros.'],['Capítulo 1','Trabalho honesto','race',1,'Mostre que você sabe dirigir.'],['Capítulo 2','Luxo e mentiras','reach','vice','Michael recebe uma mensagem inesperada de Franklin.'],['Capítulo 2','Brilho de Vice','loot',1,'Um objeto raro põe os dois no radar de um velho conhecido.'],['Capítulo 2','O intermediário','deliver',1,'Yasmonkey tem respostas e aceita mercadorias.'],['Capítulo 3','O passado volta','reach','clan','Trevor descobriu que seu antigo parceiro está vivo.'],['Capítulo 3','Reencontro','switch',2,'Os três precisam conversar antes que tudo piore.'],['Capítulo 3','Velhos inimigos','base',1,'Uma base rival guarda pistas sobre o desaparecimento.'],['Capítulo 4','Máquinas e segredos','reach','industrial','Uma denúncia revela um esquema de corrupção.'],['Capítulo 4','Investimento','business',1,'Os protagonistas precisam de patrimônio para começar de novo.'],['Capítulo 4','Ferro e banana','gym',1,'Trevor insiste que o grupo precisa treinar.'],['Capítulo 4','Pista fria','deliver',1,'Uma encomenda de Yasmonkey traz nova informação.'],['Capítulo 5','A cidade dourada','reach','vice','O grupo se reúne em Vice City para a operação final.'],['Capítulo 5','O grande cofre','mega',1,'O megabanco guarda uma fortuna fictícia.'],['Capítulo 5','À toda velocidade','race',1,'Uma última disputa prova quem domina as ruas.'],['Capítulo 6','O preço da verdade','reach','ouro','Um agente corrupto oferece um acordo a Franklin.'],['Capítulo 6','A última reunião','visit','home','O grupo tem uma conversa difícil antes da decisão.'],['Capítulo 6','Sem voltar atrás','decision',1,'Escolha entre preservar a amizade e aceitar o acordo.'],['Epílogo','Uma nova era','finish',1,'Metropolis nunca mais será a mesma.']];
+['Prólogo','A banana desaparecida','reach','oeste','Uma caixa na varanda de Franklin reabre o caso dos 47 salários desaparecidos.'],['Capítulo 1','Uma nova oportunidade','reach','ouro','A digital no recibo da mãe de Franklin esconde uma fraude.'],['Capítulo 1','Rodas de ouro','visit','dealer','O primeiro contato de Franklin trabalha com carros.'],['Capítulo 1','Trabalho honesto','race',1,'Mostre que você sabe dirigir.'],['Capítulo 2','Luxo e mentiras','reach','vice','Michael recebe uma mensagem inesperada de Franklin.'],['Capítulo 2','Brilho de Vice','loot',1,'Um objeto raro põe os dois no radar de um velho conhecido.'],['Capítulo 2','O intermediário','deliver',1,'Yasmonkey tem respostas e aceita mercadorias.'],['Capítulo 3','O passado volta','reach','clan','Trevor descobriu que seu antigo parceiro está vivo.'],['Capítulo 3','Reencontro','switch',2,'Os três precisam conversar antes que tudo piore.'],['Capítulo 3','Velhos inimigos','base',1,'Uma base rival guarda pistas sobre o desaparecimento.'],['Capítulo 4','Máquinas e segredos','reach','industrial','Uma denúncia revela um esquema de corrupção.'],['Capítulo 4','Investimento','business',1,'O cadastro de fornecedores pode revelar quem recebeu o pedido 32.'],['Capítulo 4','Ferro e banana','gym',1,'O armário 32 guarda um recado da antiga recepcionista.'],['Capítulo 4','Pista fria','deliver',1,'Uma encomenda de Yasmonkey traz nova informação.'],['Capítulo 5','A cidade dourada','reach','vice','O grupo se reúne em Vice City para a operação final.'],['Capítulo 5','O grande cofre','mega',1,'O Megabanco guarda os contratos originais da cooperativa.'],['Capítulo 5','À toda velocidade','race',1,'A entrevista do vencedor é a chance de confrontar Vale ao vivo.'],['Capítulo 6','O preço da verdade','reach','ouro','Bento Vale chama Franklin para uma conversa longe das câmeras.'],['Capítulo 6','A última reunião','visit','home','O grupo tem uma conversa difícil antes da decisão.'],['Capítulo 6','Sem voltar atrás','decision',1,'Escolha entre preservar a amizade e aceitar o acordo.'],['Epílogo','Uma nova era','finish',1,'Metropolis nunca mais será a mesma.']];
 const trophies=[['Primeira banana','Ganhe M$ 1.000','earned',1000],['Bananas milionárias','Ganhe M$ 100.000','earned',100000],['Primeiro capítulo','Conclua 4 missões','missions',4],['O reencontro','Conclua 10 missões','missions',10],['A cidade dourada','Conclua 16 missões','missions',16],['Três macacos, um império','Conclua a história','missions',21],['Até o fim','Final bom','good',1],['O preço da traição','Final ruim','bad',1],['Demônio de Ouro Velho','Elimine 500 NPCs arcade','kos',500],['Inimigo público nº 1','300 segundos com 5 estrelas','five',300],['Macaco contra o exército','Derrube 10 helicópteros arcade','helis',10],['Primeira vitória','Vença uma corrida','race',1],['Rei do asfalto','Vença os quatro circuitos','raceUnique',4],['Velocista','Vença 10 corridas','race',10],['Sem perder o ritmo','Termine uma corrida','raceDone',1],['Colecionador','Compre 3 carros','cars',3],['Garagem de luxo','Compre um supercarro','super',1],['Tanque de rua','Compre um blindado','armor',1],['Nova pintura','Pinte seu carro','paint',1],['Máquina perfeita','Melhore 5 vezes um carro','tune',5],['Mecânico de confiança','Repare um carro','repair',1],['Empresário','Compre uma empresa','business',1],['Magnata macaquino','Compre 10 empresas','business',10],['Investidor','Melhore 5 empresas','bizUpgrade',5],['Renda passiva','Colete M$ 1.000 em empresas','passive',1000],['Explorador','Visite 5 regiões','visited',5],['Metropolis inteira','Visite '+regionCount+' regiões','visited',regionCount],['Brilho de Vice','Colete 5 mercadorias','loot',5],['O grande prêmio','Abra o megacofre','mega',1],['Cofre mestre','Abra 10 cofres','vault',10],['Informante','Entregue uma encomenda','deliver',1],['Amigo do Yasmonkey','Entregue 15 encomendas','deliver',15],['Gorila de academia','Alcance 100 de força','force',100],['Atleta','Treine 20 vezes','gym',20],['Macaco de balada','Trevor dança 60 segundos','dance',60],['A banana lendária','Encontre a arma lendária','legend',1],['Território rival','Conclua 5 bases','base',5],['De volta ao lar','Descanse em casa','rest',1],['Noticiário','Assista à TV','tv',1],['Grand Theft Banana','Conquiste os outros 39','platinum',39]];
 function newCar(type,owner=-1,color='#b9bcb0'){return {id:Math.random().toString(36).slice(2),type,owner,color,hp:carTypes[type].hp,engine:0,armor:0,turbo:0,cargo:[]}}
 function fresh(){return {version:1,active:1,clock:480,time:0,chars:people.map((p,i)=>({cash:p.cash,hp:100,force:p.force,agility:p.agility,endurance:0,zone:p.home,x:14,y:12,room:null,car:null,owned:[newCar(p.car,i,p.color)],ammo:{Pistola:60},gun:'Pistola',hand:null,kits:2,grenades:0,loot:[],wanted:0,gang:0,lastSeen:0,reputation:0,businesses:{}})),visited:['ouro'],mission:0,missionActive:false,missionBase:0,ending:null,stats:{},unlocked:[],cooldowns:{},event:null,eventAt:150,logs:['Bem-vindo a Metropolis!'],audio:{enabled:true,master:.55,music:.3,sfx:.7},radio:0}}
@@ -80,7 +80,7 @@ function pay(n){if(p().cash<n){log('Dinheiro insuficiente.');sound('bad');return
 function sound(type){if(!S.audio.enabled)return;try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')return;let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;let v={hit:[95,45,.11,'triangle'],shot:[140,35,.12,'sawtooth'],boom:[70,23,.45,'sawtooth'],coin:[520,880,.12,'sine'],bad:[180,100,.15,'square'],trophy:[440,990,.35,'triangle'],step:[80,55,.04,'sine'],open:[300,600,.15,'sine'],phone:[750,550,.2,'sine'],siren:[580,900,.4,'triangle']}[type]||[220,330,.1,'sine'];o.type=v[3];o.frequency.setValueAtTime(v[0],t);o.frequency.exponentialRampToValueAtTime(v[1],t+v[2]);g.gain.setValueAtTime(.09*S.audio.master*S.audio.sfx,t);g.gain.exponentialRampToValueAtTime(.001,t+v[2]);o.connect(g).connect(audio.destination);o.start();o.stop(t+v[2])}catch{}}
 function unlockAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}}document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
 function music(){if(!S.audio.enabled||!audio||audio.state!=='running'||S.time<nextBeat)return;let club=roomType()==='club', station=club?1:p().car?S.radio:0;if(!station)return;nextBeat=S.time+(station===2?.3:.25);let notes=station===2?[110,130.81,164.81,196,146.83,130.81,98,146.83]:station===3?[82.41,82.41,98,110,82.41,130.81,110,98]:[130.81,130.81,155.56,196,130.81,233.08,196,155.56];let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=station===3?'triangle':'sine';o.frequency.value=notes[beat++%8]*(beat%4===0?2:1);g.gain.setValueAtTime(.065*S.audio.master*S.audio.music,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(audio.destination);o.start();o.stop(t+.21)}
-function modal(title,html,kind='',onclose=null){if(S.special||cab||modalKind==='puzzle'&&kind!=='puzzle')return;if(modalKind==='cutscene'&&kind!=='cutscene')return;paused=true;keys.clear();modalKind=kind;modalClose=onclose;$('overlay').classList.add('open');$('modal').innerHTML='<h2>'+title+'</h2>'+html+'<div class="foot"><button id="closeModal">Fechar [Esc]</button></div>';$('closeModal').onclick=closeModal}
+function modal(title,html,kind='',onclose=null){if(S.special||cab||modalKind==='puzzle'&&kind!=='puzzle')return;if(modalKind==='cutscene'&&kind!=='cutscene')return;paused=true;keys.clear();modalKind=kind;modalClose=onclose;$('overlay').classList.add('open');$('modal').innerHTML='<h2>'+title+'</h2>'+html+'<div class="foot"><button id="closeModal">Fechar [Esc]</button></div>';$('closeModal').onclick=closeModal;if(kind==='cutscene'&&$('closeModal').parentElement)$('closeModal').parentElement.style.display='none';$('modal').scrollTop=0}
 function closeModal(){let cb=modalClose;modalClose=null;modalKind='';paused=false;$('overlay').classList.remove('open');keys.clear();if(cb)cb();C.focus()}
 function item(title,desc,button,fn){return '<div class="item"><div><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></div>'+(button?'<button onclick="'+fn+'">'+esc(button)+'</button>':'')+'</div>'}
 function buttons(s){return '<div class="items">'+s+'</div>'}
@@ -501,7 +501,7 @@ function trafficPos(c,f=c.flow){
 
 function parkedAt(x,y){return currentCars.some(c=>c.hp>0&&c.x===x&&c.y===y)}
 function resetGameState(data){
- S=data;specialTime=0;race=switching=puzzle=target=modalClose=null;
+ S=data;film=null;specialTime=0;race=switching=puzzle=target=modalClose=null;
  moveAt=shootAt=spawnAt=saveAt=nextHeli=nextBeat=lastToast=S.time;
  uiAt=beat=danceUntil=reportAt=reportCount=0;last=performance.now();
  keys.clear();spawnScene();closeModal();checkTrophies();updateUI();
@@ -705,11 +705,11 @@ function drawPatrol(n){
 function respawnEnemies(){let a=p();if(roomType()==='home')return;let police=a.inSight&&a.searchEnd!=null?0:a.wanted;let level=Math.max(police,a.gang);if(!level||S.time<spawnAt)return;spawnAt=S.time+3;let alive=enemies.filter(n=>n.hp>0&&n.kind!=='heli');if(alive.length<Math.min(8,level+1)&&police&&!a.room&&police>=a.gang){
  let spot=patrolSpawn(a);if(spot)enemies.push(newPatrol(spot.x,spot.y,level))
 }else if(alive.length<Math.min(8,level+1)){let x=clamp(a.x+(a.x<15?8:-8),1,28),y=clamp(a.y+rnd(-4,4),1,18);for(let i=0;i<50&&blocked(x,y);i++){x=rnd(1,28);y=rnd(1,18)}if(bankHere()){x=rnd(1,28);y=18}if(!blocked(x,y)&&!roadBusy(x,y))enemies.push({x,y,hp:level>=4?110:65,kind:a.gang>police?'gang':level>=4?'soldier':'cop',last:S.time,step:S.time})}if(police===5&&!a.room&&S.time>=nextHeli&&!enemies.some(n=>n.kind==='heli'&&n.hp>0)){nextHeli=S.time+15;enemies.push({x:clamp(a.x+5,0,29),y:clamp(a.y-4,0,19),kind:'heli',hp:220,last:S.time,step:S.time});log('Helicóptero militar no distrito.')}}
-function tickNPC(dt){let a=p();policeClock(a);for(let n of currentNPC){if(n.hp<=0){if(S.time-n.deadAt>35&&!a.room){let x=rnd(1,28),y=rnd(1,18);if(!blocked(x,y)&&!onRoad(x,y)&&!parkedAt(x,y)&&(a.x!==x||a.y!==y)){n.hp=65;delete n.marks;n.x=x;n.y=y}}continue}if(n.fearUntil>S.time||n.kind!=='citizen'||S.time<n.step)continue;n.step=S.time+rnd(1,4)/2;let [dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][rnd(0,3)],x=n.x+dx,y=n.y+dy;if(!blocked(x,y)&&!parkedAt(x,y)&&!onRoad(x,y)&&!(a.x===x&&a.y===y)&&!layouts[a.zone].some(b=>b.door.x===x&&b.door.y===y)){n.x=x;n.y=y}}for(let n of enemies){if(n.hp<=0||n.downUntil>S.time)continue;let d=dist(a,n),range=n.kind==='heli'?8:n.kind==='gang'?4:6;if(d<=range){a.lastSeen=S.time;if(S.time-n.last>(n.kind==='heli'?15:n.kind==='gang'?2.5:1.8)){n.last=S.time;bullets.push({x:n.x,y:n.y,tx:a.x,ty:a.y,end:S.time+.15});damage(n.kind==='heli'?28:n.kind==='soldier'?12:n.kind==='gang'?5:7);sound('shot')}}if(n.kind!=='gang'&&a.inSight&&a.searchEnd!=null)continue;if(n.patrol){if(d>2&&S.time>=n.step){drivePatrol(n,a);n.step=S.time+.19-.012*a.wanted}continue}if(S.time>=n.step&&d>2){n.step=S.time+(n.kind==='heli'?.3:.5);let dx=Math.sign(a.x-n.x),dy=Math.sign(a.y-n.y);let choices=Math.abs(a.x-n.x)>Math.abs(a.y-n.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];for(let [i,j] of choices){if((i||j)&&(!bankHere()||n.y+j>=10)&&(!blocked(n.x+i,n.y+j)||n.kind==='heli')){n.x+=i;n.y+=j;break}}}}if(a.gang&&S.time-a.lastSeen>=25){a.gang=0;delete a.gangZone;enemies=enemies.filter(n=>roomSession.base||n.kind!=='gang');log('Você despistou a gangue.')}if(roomSession.base&&roomBuilding()&&!roomSession.done&&enemies.every(n=>n.hp<=0)){roomSession.done=true;let b=roomBuilding();if((S.cooldowns[b.id]||0)<=S.time){S.cooldowns[b.id]=S.time+240;addLoot(['Espólios da base',basePrize]);stat('base');if(Math.random()<.35&&!a.ammo['Banana dourada']){a.ammo['Banana dourada']=60;stat('legend');log('Encontrou Banana dourada lendária!')}}}}
+function tickNPC(dt){let a=p();policeClock(a);for(let n of currentNPC){if(n.hp<=0){if(S.time-n.deadAt>35&&!a.room){let x=rnd(1,28),y=rnd(1,18);if(!blocked(x,y)&&!onRoad(x,y)&&!parkedAt(x,y)&&(a.x!==x||a.y!==y)){n.hp=65;delete n.marks;n.x=x;n.y=y}}continue}if(n.fearUntil>S.time||n.kind!=='citizen'||S.time<n.step)continue;n.step=S.time+rnd(1,4)/2;let [dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][rnd(0,3)],x=n.x+dx,y=n.y+dy;if(!blocked(x,y)&&!parkedAt(x,y)&&!onRoad(x,y)&&!(a.x===x&&a.y===y)&&!layouts[a.zone].some(b=>b.door.x===x&&b.door.y===y)){n.x=x;n.y=y}}for(let n of enemies){if(n.hp<=0||n.downUntil>S.time)continue;let d=dist(a,n),range=n.kind==='heli'?8:n.kind==='gang'?4:6;if(d<=range){a.lastSeen=S.time;if(S.time-n.last>(n.kind==='heli'?15:n.kind==='gang'?2.5:1.8)){n.last=S.time;bullets.push({x:n.x,y:n.y,tx:a.x,ty:a.y,end:S.time+.15});damage(n.kind==='heli'?28:n.kind==='soldier'?12:n.kind==='gang'?5:7);sound('shot')}}if(n.kind!=='gang'&&a.inSight&&a.searchEnd!=null)continue;if(n.patrol){if(d>2&&S.time>=n.step){drivePatrol(n,a);n.step=S.time+.19-.012*a.wanted}continue}if(S.time>=n.step&&d>2){n.step=S.time+(n.kind==='heli'?.3:.5);let dx=Math.sign(a.x-n.x),dy=Math.sign(a.y-n.y);let choices=Math.abs(a.x-n.x)>Math.abs(a.y-n.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];for(let [i,j] of choices){if((i||j)&&(!bankHere()||n.y+j>=10)&&(!blocked(n.x+i,n.y+j)||n.kind==='heli')){n.x+=i;n.y+=j;break}}}}if(a.gang&&S.time-a.lastSeen>=25){a.gang=0;delete a.gangZone;enemies=enemies.filter(n=>roomSession.base||n.kind!=='gang');log('Você despistou a gangue.')}if(roomSession.base&&roomBuilding()&&!roomSession.done&&enemies.every(n=>n.hp<=0)){roomSession.done=true;let b=roomBuilding();if((S.cooldowns[b.id]||0)<=S.time){S.cooldowns[b.id]=S.time+240;addLoot(['Espólios da base',basePrize]);stat('base');if(Math.random()<.35&&!a.ammo['Banana dourada']){a.ammo['Banana dourada']=60;stat('legend');log('Encontrou Banana dourada lendária!')}}else log('Base já concluída • novo prêmio em '+Math.ceil(S.cooldowns[b.id]-S.time)+' s.')}}
 const bizPrices={cafe:2000,market:5000,workshop:8000,hotel:15000,club:25000,post:3500,shop:3000};const bizIncome={cafe:40,market:100,workshop:160,hotel:300,club:500,post:70,shop:60};const multip=[1,1.15,1.3,1.5,1.75];
 function businessMenu(b){let own=p().businesses[b.id],price=bizPrices[b.type];if(!price)return '';return own?item('Sua empresa: nível '+own.level,'Renda '+fmt(bizIncome[b.type]*multip[own.level-1])+'/min • disponível '+fmt(own.balance),'Coletar',`collectBiz('${b.id}')`)+(own.level<5?item('Melhorar empresa',fmt(Math.ceil(price*[.25,.4,.6,.8][own.level-1])),'Melhorar',`upgradeBiz('${b.id}')`):''):item('Comprar empresa',fmt(price)+' • renda '+fmt(bizIncome[b.type])+'/min','Comprar',`buyBiz('${b.id}')`)}
 function findBuilding(id){return Object.values(layouts).flat().find(b=>b.id===id)}
-function buyBiz(id){let b=findBuilding(id);if(!b||p().businesses[id]||!pay(bizPrices[b.type]))return;p().businesses[id]={level:1,balance:0};stat('business');log('Empresa comprada: '+b.name);interact()}
+function buyBiz(id){let b=findBuilding(id);if(!b||!bizPrices[b.type]||p().businesses[id]||!pay(bizPrices[b.type]))return;p().businesses[id]={level:1,balance:0};stat('business');log('Empresa comprada: '+b.name);interact()}
 function collectBiz(id){let b=p().businesses[id];if(!b)return;let n=Math.floor(b.balance);b.balance-=n;earn(n,'Renda da empresa');stat('passive',n);if(modalKind==='companies')showCompanies();else interact()}
 function upgradeBiz(id){let b=findBuilding(id),o=p().businesses[id];if(!o||o.level>=5||!pay(Math.ceil(bizPrices[b.type]*[.25,.4,.6,.8][o.level-1])))return;o.level++;stat('bizUpgrade');if(modalKind==='companies')showCompanies();else interact()}
 function showCompanies(){modal('Empresas',buttons(Object.keys(p().businesses).map(id=>businessMenu(findBuilding(id))).join('')||'<p>Compre empresas visitando os estabelecimentos.</p>'),'companies')}
@@ -780,8 +780,8 @@ function buyCar(k){
 
 function showWorkshop(){let c=p().car,b=roomBuilding();if(!c){modal('Oficina','<p>Entre dirigindo um carro para ver os serviços e a pintura.</p>'+buttons(b?businessMenu(b):''));return}modal('Oficina • '+c.type,'<div style="text-align:center;padding:15px;background:#101b15;border-radius:8px"><canvas id="paintPreview" width="400" height="160" style="aspect-ratio:5/2;max-width:400px;margin:auto"></canvas></div>'+buttons(item('Reparo',fmt(150)+' • '+Math.floor(c.hp)+' HP','Reparar',"service('repair')")+item('Motor nível '+c.engine,'M$ 800 • máximo 3','Melhorar',"service('engine')")+item('Turbo nível '+c.turbo,'M$ 1.200 • máximo 2','Melhorar',"service('turbo')")+item('Blindagem nível '+c.armor,'M$ 1.500 • máximo 3','Melhorar',"service('armor')")+item('Registrar veículo','M$ 500 • adiciona à sua garagem',c.owner===S.active?'':'Registrar',"service('register')"))+'<div class="item"><label>Cor <input id="paintColor" oninput="paintPreview()" type="color" value="'+esc(c.color)+'"></label><label><input type="checkbox" id="stripeOn" onchange="paintPreview()" '+(c.trim?'checked':'')+'> Faixa <input id="stripeColor" type="color" value="'+esc(c.trim||'#fff2cf')+'" oninput="paintPreview()"></label><button onclick="service(\'paint\')">Pintar M$ 200</button></div>'+buttons(b?businessMenu(b):''),'workshop');paintPreview()}
 function service(k){let a=p(),c=a.car;if(!c)return;if(k==='register'){if(c.owner===S.active||!pay(500))return;c.owner=S.active;a.owned.push(c);stat('registrations')}else if(k==='repair'){if(!pay(150))return;c.hp=carTypes[c.type].hp+c.armor*70;c.dents=0;stat('repair')}else if(k==='paint'){let color=$('paintColor').value;if(!pay(200))return;c.color=color;c.trim=$('stripeOn').checked?$('stripeColor').value:null;a.wanted=0;resetSearch(a);a.pendingPolice=null;reportAt=reportCount=0;enemies=enemies.filter(n=>n.kind==='gang');stat('paint')}else {let max=k==='turbo'?2:3,price={engine:800,turbo:1200,armor:1500}[k];if(c[k]>=max||!pay(price))return;c[k]++;if(k==='armor')c.hp+=70;stat('tune')}syncCar();showWorkshop()}
-function showGym(){modal('Banana Gym',buttons([['force','Força','Aumenta dano e quebra objetos arcade'],['endurance','Resistência','Aumenta vida máxima'],['agility','Agilidade','Aumenta velocidade a pé']].map(([k,n,d])=>item(n+' '+p()[k]+'/100',d+' • M$ 50 por treino','Treinar',`train('${k}')`)).join('')),'gym')}
-function train(k){if(p()[k]>=100||!pay(50))return;p()[k]=Math.min(100,p()[k]+5);if(k==='force')checkTrophies();if(k==='endurance')p().hp=maxHP();recover(p());stat('gym');showGym()}
+function showGym(){modal('Banana Gym',buttons([['force','Força','Aumenta dano e quebra objetos arcade'],['endurance','Resistência','Aumenta vida máxima'],['agility','Agilidade','Até 15% de bônus na caminhada']].map(([k,n,d])=>item(n+' '+p()[k]+'/100',p()[k]>=100?'Nível máximo':d+' • M$ 50 por treino',p()[k]>=100?'':'Treinar',`train('${k}')`)).join('')),'gym')}
+function train(k){if(p()[k]>=100){log('Atributo no máximo.');missionCheck();return}if(!pay(50))return;p()[k]=Math.min(100,p()[k]+5);if(k==='force')checkTrophies();if(k==='endurance')p().hp=maxHP();recover(p());stat('gym');showGym()}
 function addLoot(l){p().loot.push([...l]);stat('loot');log(l[0]+' • na mochila • Yasmonkey paga '+fmt(l[1]));sound('open')}
 function showYas(){
  const a=p(),total=a.loot.reduce((v,l)=>v+l[1],0);
@@ -1048,40 +1048,260 @@ function advanceRivals(r,dt){
 }
 function startRace(i){if(race||!circuits[i])return;moveAt=S.time;let r=circuits[i];race={index:i,x:r.turns[0][0],y:r.turns[0][1],checkpoint:1,lap:1,dir:1,start:S.time,cpu:[4.1,4.45,4.8].map((speed,j)=>({speed:speed*(.96+.08*Math.random()),segment:0,x:r.turns[0][0],y:r.turns[0][1],dir:1,finished:false})),done:false};closeModal();log('Corrida iniciada! Siga os checkpoints dourados.');}
 function raceMove(dx,dy){let r=race;if(!r||r.done)return;let x=r.x+dx,y=r.y+dy,turns=circuits[r.index].turns;let near=turns.some((a,i)=>{let b=turns[(i+1)%turns.length];return x>=Math.min(a[0],b[0])-1&&x<=Math.max(a[0],b[0])+1&&y>=Math.min(a[1],b[1])-1&&y<=Math.max(a[1],b[1])+1});if(!near)return;r.x=x;r.y=y;r.dir=dx?dx>0?1:3:dy>0?2:0;let cp=turns[r.checkpoint];if(Math.abs(x-cp[0])+Math.abs(y-cp[1])<=1){r.checkpoint=(r.checkpoint+1)%turns.length;sound('open');if(r.checkpoint===1){r.lap++;if(r.lap>3)finishRace()}}}
-function finishRace(){if(!race)return;let r=race,elapsed=S.time-r.start,place=1+r.cpu.filter(c=>c.finished).length,win=place===1;stat('raceDone');if(win){earn(circuits[r.index].prize,'Vitória!');stat('race');S.raceWins=S.raceWins||[];if(!S.raceWins.includes(r.index))S.raceWins.push(r.index);checkTrophies()}race=null;save(true);modal(win?'🏁 Primeiro lugar!':'🏁 Corrida concluída','<p>Tempo: '+elapsed.toFixed(1)+'s • '+place+'º lugar de 4.</p><p>'+(win?'Prêmio: '+fmt(circuits[r.index].prize):'Tente melhorar seu tempo.')+'</p>','result');}
-function missionGoal(m){switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return 'Entre em '+B[m[3]][0]+'.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Conclua o minigame de uma joalheria com a tecla 3.';case 'deliver':return 'Entregue uma mercadoria ao Yasmonkey.';case 'base':return 'Conclua uma base rival.';case 'business':return 'Compre uma empresa.';case 'gym':return 'Treine na academia.';case 'mega':return 'Conclua o desafio do Megabanco em Vice City.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
-function cutscene(title,lines,done){let i=0;let show=()=>{let l=lines[i];modal(title,'<div class="scene"><div class="faces">'+[...new Set(lines.map(line=>line[0]))].map(j=>'<span style="filter:drop-shadow(0 0 12px '+people[j].color+');opacity:'+(j===l[0]?1:.45)+'">'+portrait(j,j===l[0])+'</span>').join('')+'</div><b style="color:'+people[l[0]].color+'">'+people[l[0]].name+'</b><p>'+esc(l[1])+'</p><small>'+ (i+1)+'/'+lines.length+' • ENTER para avançar</small></div><div class="foot"><button class="primary" id="nextScene">Continuar</button><button id="skipScene">Pular cena</button></div>','cutscene',()=>done?.());$('nextScene').onclick=()=>{if(++i>=lines.length){closeModal()}else show()};$('skipScene').onclick=closeModal;};show()}
-function showMissions(){if(race||switching)return;if(S.mission>=21){modal('Campanha concluída','<p>Final: '+(S.ending==='good'?'Irmãos até o fim':'Um império solitário')+'</p><p>Modo livre disponível. Você pode rever a decisão final e obter o outro troféu sem alterar o save principal.</p><button onclick="decision(true)">Repetir decisão final</button>','missions');return}let m=missionDefs[S.mission];modal(m[0]+' • '+m[1],'<p>'+esc(m[4])+'</p><p><b>Objetivo:</b> '+esc(missionGoal(m))+'</p><p>Missão '+(S.mission+1)+'/21 • '+(S.missionActive?'Em andamento':'Disponível')+'</p><button class="primary" onclick="startMission()">'+(S.missionActive?'Retomar':'Iniciar missão')+'</button>','missions')}
-const storyLines=[
- [[1,'Esse cacho está no cofre há nove anos. Quem deixou uma banana fresca lá dentro?'],[0,'Olha o selo na casca. Só tem um lugar que usa esse carimbo.']],
- [[1,'Achei um recibo da semana passada. A firma que fechou há nove anos ainda faz entregas.'],[0,'Traz isso pra Ouro Velho. Quero ver quem assinou.']],
- [[1,'O recibo tem uma placa anotada atrás.'],[0,'O vendedor da concessionária guarda até a nota do primeiro triciclo que vendeu.']],
- [[1,'Ele só abre o arquivo se eu ganhar uma corrida.'],[0,'Então faz esse motor roncar. E me devolve o carro inteiro.']],
- [[0,'Franklin, esse carro foi vendido no meu nome. Eu nunca vi esse contrato.'],[1,'O endereço da entrega é em Vice City. Te encontro lá.']],
- [[0,'Essas caixas têm o mesmo selo do cofre. A etiqueta vale mais que a carga.'],[1,'Vou levar uma amostra pra quem entende do assunto.']],
- [[1,'Yasmonkey disse que reconheceu a etiqueta pela foto.'],[0,'Aposto que vai querer a mercadoria antes de contar o resto.']],
- [[2,'Michael assinou isso ontem? Eu fui ao enterro daquele macaco!'],[1,'Trevor, guarda a pá. A gente precisa conversar.']],
- [[0,'Nove anos sem dar um sinal e ele me manda uma foto de uma pá.'],[2,'Atende o telefone, Michael. Quero ouvir sua voz.']],
- [[2,'Reconheci a letra no recibo. Meu antigo sócio ainda guarda os livros da firma.'],[1,'Se acharmos esses livros, descobrimos quem ficou com a carga.']],
- [[1,'A mesma remessa aparece em duas contas. Uma delas pertence à prefeitura.'],[2,'E as duas saíram da mesma fábrica. Vamos fazer uma visita.']],
- [[0,'Quem assina como fornecedor consegue ver o histórico dos pedidos.'],[1,'Então chegou a hora de abrir uma empresa de verdade.']],
- [[2,'Carreguei uma caixa e minhas costas fizeram barulho de pipoca.'],[1,'Trevor, você precisa de uma academia.']],
- [[2,'Yasmonkey achou outra nota fiscal. Dessa vez quer pagamento em mercadoria.'],[1,'Vou fazer a entrega e buscar a nota.']],
- [[0,'A nota tem um número de cofre e o nome do agente que investigou nosso sumiço.'],[2,'Finalmente uma reunião de família com pauta.']],
- [[1,'O banco confirmou. Guardaram os contratos originais no megacofre.'],[0,'É a nossa chance de provar que falsificaram as assinaturas.']],
- [[2,'O patrocinador da corrida é o agente que assinou os contratos!'],[1,'A entrevista do vencedor passa ao vivo. Vou mostrar os papéis na câmera.']],
- [[1,'Ele desligou as câmeras e me chamou pra conversar em Ouro Velho.'],[0,'Se ele quer comprar seu silêncio, é porque sabe que perdeu.']],
- [[0,'Antes de aceitar qualquer coisa, quero que escute nossa versão.'],[2,'E dessa vez ninguém vai fingir que morreu. Promete?']],
- [[1,'Ele me ofereceu dez mil pra deixar vocês dois pra trás.'],[0,'Você já sabe o que eu faria. Agora a escolha é sua.']],
- [[1,'A reportagem foi ao ar. A cidade inteira já sabe a verdade.'],[2,'Ótimo. Agora alguém me explica quem ficou com a banana?'],[0,'Eu guardei uma pra cada um. Hoje a gente comemora junto.']]
-];
-function storyScene(i){
- if(i===20&&S.ending==='bad')return [[1,'Comprei o prédio inteiro. Ainda assim, só tem uma luz acesa.'],[1,'O telefone não toca desde o acordo.'],[1,'Dez mil. Foi esse o preço que eu dei à nossa amizade.']];
- if(i===20)return storyLines[i];
- return [...storyLines[i],[storyLines[i][0][0],missionGoal(missionDefs[i])]]
+function finishRace(){if(!race)return;let r=race,elapsed=S.time-r.start,place=1+r.cpu.filter(c=>c.finished).length,win=place===1;stat('raceDone');if(win){earn(circuits[r.index].prize,'Vitória!');stat('race');missionCheck('podium',r.index);S.raceWins=S.raceWins||[];if(!S.raceWins.includes(r.index))S.raceWins.push(r.index);checkTrophies()}race=null;save(true);modal(win?'🏁 Primeiro lugar!':'🏁 Corrida concluída','<p>Tempo: '+elapsed.toFixed(1)+'s • '+place+'º lugar de 4.</p><p>'+(win?'Prêmio: '+fmt(circuits[r.index].prize):'Tente melhorar seu tempo.')+'</p>','result');}
+function trained(){return ['force','agility','endurance'].every(k=>p()[k]>=100)}
+function missionGoal(m){
+ if(m===missionDefs[16])return 'Vença o Grande Prêmio de Vice City, o quarto circuito.';
+ if(m[2]==='business'&&Object.keys(p().businesses).length)return 'Visite uma empresa sua para consultar o cadastro.';
+ if(m[2]==='gym'&&trained())return 'Volte à academia para conferir o armário.';
+ if(m[2]==='deliver'&&!p().loot.length&&p().owned.some(c=>c.cargo.length))return 'Retire um espólio do porta-malas com T e venda ao Yasmonkey.';
+ if(m[2]==='deliver')return 'Venda um espólio da mochila ao Yasmonkey no Distrito Clandestino.';
+ switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return m[3]==='home'?'Entre em uma casa pelo marcador 4.':'Entre na concessionária de Ouro Velho, Vice ou Distrito Clandestino.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Conclua o minigame de uma joalheria com a tecla 3.';case 'base':return 'Conclua o desafio de uma base rival com prêmio disponível.';case 'business':return 'Compre uma empresa ou visite uma que já é sua.';case 'gym':return 'Treine na academia.';case 'mega':return 'Conclua o desafio do Megabanco em Vice City.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
+let film=null;
+const cast=[...people,{name:'Yasmonkey',color:'#f7b856'},{name:'Bento Vale',color:'#e895a8'}];
+function filmFrame(g,f,t){
+ const [place,title,stamp,set,clue]=f.info,who=f.lines[f.i][0],night=['neon','yard','city','home','vault'].includes(set),dusk=['farm','road','factory'].includes(set);
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ function dot(x,y,r,c,h=r){g.beginPath();g.ellipse(x,y,r,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()}
+ function path(c,w,...a){g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.lineWidth=w;g.strokeStyle=c;g.stroke()}
+ function label(s,x,y,n,c){g.textAlign='center';g.fillStyle=c;g.font='bold '+n+'px sans-serif';g.fillText(s,x,y,260)}
+ let sky=g.createLinearGradient(0,0,0,225);sky.addColorStop(0,night?'#0c1538':dusk?'#955168':'#227799');sky.addColorStop(1,night?'#b44881':dusk?'#ffd584':'#ffe3af');
+ const dark='#101c32',gold='#ffd580',mint='#68f0dd',rose='#ff7c9e';
+ g.save();g.lineCap='round';rect(0,0,800,320,sky);
+ const drift=Math.min(1,t/6),pan=(f.i%2?-1:1)*(8+10*drift);
+ g.translate(pan,0);dot(540,91,night?27:60,night?'#fceccf':'#ffe19a');
+ if(set==='farm'||set==='road'){
+ for(let i=0;i<9;i++)dot(i*125-60,214,139,i%2?'#39605a':'#57805e',69+i%3*12);
+ rect(-40,194,900,150,'#7e9847');
+ for(let i=0;i<15;i++)path('#c6b95a',6,400,193,i*92-250,330);
+ if(set==='farm'){rect(270,107,243,96,'#9c493c');path('#582f34',16,250,112,392,58,533,112);rect(351,132,78,72,dark);rect(365,142,50,55,'#553634');label('COOPERATIVA',390,121,16,gold)}
+ }else{
+ for(let j=0;j<20;j++){
+ let x=j*48-56,y=62+(j*61+f.index*13)%115;rect(x,y,46,210,j%2?'#233656':'#34416a');
+ for(let k=0;k<5;k++)for(let l=0;l<3;l++)if((j+k*7+l)%3)rect(x+6+l*13,y+8+k*19,7,8,night?(k%2?gold:mint):'#91bfc3')
+ }
+ rect(-40,207,900,140,dark);
+ }
+ if(['garage','factory','yard','gym'].includes(set)){
+ for(let j=0;j<5;j++){rect(j*190-9,0,14,235,dark);path(dark,8,j*190,0,j*190+95,57,j*190+190,0)}
+ rect(-50,0,910,18,dark);rect(-40,150,900,60,'#51636b');rect(-40,152,900,5,gold);
+ for(let i=0;i<6;i++){let x=i*160+24;rect(x,17,4,24,dark);rect(x-30,39,64,7,'#fff7c2')}
+ if(set==='gym'){path('#afbac9',8,280,137,510,137);for(let x of [303,325,467,489])rect(x,101,16,72,dark)}
+ else for(let j=0;j<5;j++){let x=135+j*115,y=j%2?122:153;rect(x,y,108,57,j%2?'#bd6c38':'#2a707a');for(let k=0;k<8;k++)rect(x+7+12*k,y+4,5,48,'#0003')}
+ }
+ if(set==='neon'||set==='city'){
+ for(let x of [184,635]){path(dark,10,x,218,x-14,74);for(let i=-2;i<=2;i++)path('#193145',10,x-14,76,x+i*25,52+Math.abs(i)*7,x+i*36,85+Math.sin(i)*9)}
+ rect(275,80,250,58,dark);rect(277,83,246,3,rose);label(set==='neon'?'VICE CITY':'OURO VELHO',400,119,27,mint)
+ }
+ if(set==='home'){for(let x of [-30,534])rect(x,0,298,238,'#684539');for(let x of [262,395,527])rect(x,0,10,228,'#ca8660');rect(220,97,340,9,'#ca8660');rect(-40,201,910,140,'#522d2a');dot(400,36,60,'#ffd775',24);dot(400,42,32,'#fff2bf',12)}
+ if(set==='vault'){
+ rect(-40,0,910,240,'#394962');for(let j=0;j<4;j++)rect(-35,18+j*61,910,3,'#28364a');
+ for(let [r,c] of [[125,dark],[115,'#9aabbc'],[99,'#566881'],[83,dark],[76,'#38475c']])dot(400,137,r,c);
+ for(let j=0;j<8;j++){let a=j*.785+drift;path(gold,9,400,137,400+58*Math.sin(a),137+58*Math.cos(a))}dot(400,137,22,'#b4c8d5')
+ }
+ if(set==='road'||set==='race'||set==='garage'){
+ rect(-40,193,910,103,'#273446');for(let j=0;j<12;j++)rect(j*94-((t*130)%94),226,51,4,gold);
+ if(set==='race'){rect(217,46,354,49,dark);label('METROPOLIS  GP',394,80,26,gold);for(let j=0;j<16;j++)rect(218+j*22,95,11,9,'white')}
+ g.save();g.translate(set==='garage'?408:240+320*(1-Math.exp(-t)),206);g.scale(2.6,2.6);carDraw({type:set==='race'?'Rally':'Muscle',hp:150,color:'#ff894a',dir:1},false,[0,0],g);g.restore()
+ }
+ g.translate(-pan,0);rect(0,0,800,320,'#06102126');
+ function actor(j,x,side,active){
+ const fur=['#734329','#865038','#8c4930','#60516a','#5a4545'][j],skin='#efb87d',shirt=[...people.map(o=>o.color),'#ad5031','#45486c'][j];
+ g.save();g.translate(x,174+Math.sin(t*2+j)*2+(active?0:22));g.scale(side*(active?1.13+.04*drift:.85),active?1.13+.04*drift:.85);
+ dot(0,117,84,dark,90);dot(0,115,80,shirt,83);
+ if(j===0||j===4){path('#fff2d1',18,-30,46,0,98,31,46);path(j===4?rose:dark,12,0,63,0,123)}
+ if(active){let h=Math.sin(t*3)*6,pose=(f.i+f.index)%3,u=[120,88,75][pose],v=[65,111,21][pose]+h;
+ path(shirt,30,54,94,85,99,u,v);dot(u,v,16,fur);dot(u+5,v-4,11,skin)}
+ g.rotate(active?.045*Math.sin(t*2.6):-.05+.035*Math.sin(t*4));
+ for(let i of [-1,1]){dot(i*61,-6,26,dark);dot(i*61,-6,22,fur);dot(i*61,-6,13,skin)}
+ dot(0,-12,69,dark);dot(0,-12,65,fur);dot(14,-10,51,skin,45);dot(21,19,43,skin,30);
+ if(j===1){dot(-4,-54,62,'#24704e',32);path('#87d077',12,-60,-43,77,-43);label('★',0,-53,26,gold)}
+ else if(j===2){path('#713720',19,-47,-49,-36,-78,-13,-64,8,-88,17,-66,44,-72,48,-52)}
+ else if(j===3){rect(-57,-86,104,36,dark);rect(-80,-57,160,13,dark);rect(-57,-68,104,8,gold)}
+ else{dot(-12,-54,54,j===4?'#b8adb1':'#2e232e',22);dot(-31,-43,31,j===4?'#b8adb1':'#2e232e',22)}
+ for(let i of [-1,1]){
+ let u=17+i*22;dot(u,-15,12,'#fff7e1',14);dot(u+4,-14,6,dark,9);dot(u+6,-18,2,'white');
+ if((t+j*.57)%3.4<.12)rect(u-13,-30,26,30,skin);
+ path(dark,5,u-11,-33-(active?i*4:0),u+10,-33+(active?i*4:0));
+ if(j===3||j===4){dot(u,-14,17,dark,14);path(mint,3,u-9,-14,u,-21)}
+ }
+ dot(23,4,9,dark,6);dot(24,24,17,'#441f2a',active&&t<3.1?3+Math.abs(Math.sin(t*13))*8:2);
+ 
+ g.restore()
+ }
+ const ids=[...new Set(f.lines.map(l=>l[0]))],other=f.lines[f.i-1]?.[0]!==who&&f.i?f.lines[f.i-1][0]:ids.find(n=>n!==who),left=who===ids[0];
+ if(other!=null)actor(other,left?655:145,left?-1:1,false);
+ actor(who,left?172:628,left?1:-1,true);
+ const cutaway=({0:4,1:0,2:2,4:0,5:1,6:1,9:0,10:1,11:2,12:2,13:0,14:0,15:0,16:0,17:1,19:3,20:0})[f.index];
+ if(f.i===cutaway&&f.info===episode(f.index)){
+ g.save();rect(0,29,800,258,'#050d1b55');g.translate(400,156+50*Math.exp(-t*6));g.rotate(-.07+.04*drift);let zoom=.82+.2*(1-Math.exp(-3*t));g.scale(zoom,zoom);
+ if([13,14].includes(f.index)){
+ rect(-146,-80,300,173,'#0005');rect(-150,-86,300,172,dark);rect(-138,-75,276,113,'#ffe7b6');rect(-138,-40,276,25,'#ea7955');
+ label('B   /   ARMÁRIO 32',0,-50,17,dark);rect(-110,-27,220,54,'#3c3945');
+ for(let x of [-71,71]){dot(x,0,23,'#dddac9');dot(x,0,15,dark);for(let i=0;i<6;i++){let a=t*2+i*Math.PI/3;dot(x+15*Math.cos(a),15*Math.sin(a),3,paper)}}
+ for(let i=0;i<23;i++){let h=6+18*Math.abs(Math.sin(t*6+i*12));rect(-79+i*7,61-h/2,4,h,mint)}
+ }else if([0,5,9].includes(f.index)){
+ rect(-122,-69,256,156,'#181728');rect(-123,-72,246,144,f.index===9?'#255087':'#a56439');
+ for(let i=0;i<4;i++)rect(-118,-67+i*34,236,29,f.index===9?'#345f94':'#bd7e4c');
+ rect(-102,-80,16,160,'#442e2c');rect(84,-80,16,160,'#442e2c');rect(-72,-37,144,76,'#fff0c4');label('VILA OESTE',0,-14,14,dark);label(clue,0,18,22,'#9c3534');
+ }else if([17,12].includes(f.index)){
+ dot(0,2,88,dark);dot(0,2,75,'#294157');dot(0,2,60,'#17283f');label(clue,0,10,22,gold);dot(0,-37,8,Math.sin(t*6)>0?rose:'#973447')
+ }else{
+ rect(-116,-94,254,211,'#1117');rect(-126,-105,252,211,'#fff0c5');label('COOPERATIVA   •   VILA OESTE',0,-76,13,dark);
+ rect(-109,-65,218,2,dark);label(clue,0,-36,21,'#a03d38');
+ for(let i=0;i<5;i++){rect(-100,-18+i*13,121+i%2*53,3,'#a89b80');rect(83,-19+i*13,14,5,'#948268')}
+ path('#324780',3,-90,79,-65,50,-72,81,-46,58,-49,76,-15,69,-63,85);
+ g.rotate(-.14);g.strokeStyle='#b54140';g.lineWidth=3;g.strokeRect(8,62,93,29);label(f.index===20&&S.ending==='good'?'PAGO':'VIA 02',55,83,16,'#b54140')
+ }
+ g.restore()
+ }
+ rect(0,286,800,34,'#07121ef2');label(clue,400,309,16,gold);
+ rect(0,0,800,29,'#081727e8');label(place.toUpperCase(),147,20,15,mint);label(f.index===0&&f.i>=3?'Hoje • 05h40':stamp,655,20,15,'#fff0db');
+ g.restore()
 }
-function startMission(){let m=missionDefs[S.mission];if(!m)return;if(S.missionActive){closeModal();if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();return}closeModal();let idx=S.mission;cutscene(m[0]+' — '+m[1],storyScene(idx),()=>{if(S.mission!==idx)return;S.missionActive=true;S.missionBase=metric(m[2]);if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();else missionCheck();save(true)})}
-function missionCheck(kind,val){if(!S.missionActive||S.mission>=21)return;let m=missionDefs[S.mission],k=m[2],ok=k==='loot'?kind==='jewelWin':k==='reach'?p().zone===m[3]&&!p().room:k==='visit'?kind==='visit'&&val===m[3]:k==='switch'?S.active===m[3]:['race','deliver','base','business','gym','mega'].includes(k)?metric(k)>=S.missionBase+m[3]:false;if(ok)completeMission()}
+function cutscene(title,lines,done,info,index=S.mission){
+ if(S.special||cab||modalKind==='puzzle')return;
+ let f={lines,i:0,info:info||['Vice City',title,'Megabanco','vault','★'],index};
+ function show(){
+ const [j,line]=lines[f.i],last=f.i===lines.length-1;
+ modal(title,'<canvas id="filmCanvas" width="800" height="320" style="aspect-ratio:5/2;border-radius:9px"></canvas><div style="padding:13px 14px;background:#101d29;border-radius:8px;margin-top:6px"><b style="color:'+cast[j].color+'">'+cast[j].name+'</b><small style="float:right">'+(f.i+1)+'/'+lines.length+'</small><p style="min-height:3em">'+esc(line)+'</p></div>'+(last&&index<19&&info?'<p style="color:#ffda83">◆ '+esc(missionGoal(missionDefs[index]))+'</p>':'')+'<div class="foot"><button id="skipScene">Pular cena</button><button class="primary" id="nextScene">'+(last?'Continuar':'Avançar')+' [Enter]</button></div>','cutscene',()=>{film=null;done?.()});
+ f.start=performance.now();film=f;f.g=$('filmCanvas').getContext('2d');filmFrame(f.g,f,0);
+ $('nextScene').onclick=()=>{if(film!==f)return;if(++f.i>=lines.length)closeModal();else show()};
+ $('skipScene').onclick=closeModal
+ }
+ show()
+}
+function chapterList(){
+ if(!S.mission||film)return;
+ modal('Cenas da campanha',buttons(screenplay.slice(0,Math.min(S.mission,21)).map((_,i)=>item((i+1)+' • '+episode(i)[1],episode(i)[0],'Assistir','closeModal();watchEpisode('+i+',chapterList)')).join('')),'chapters')
+}
+function showMissions(){if(race||switching||film||S.special||cab||puzzle)return;if(S.mission>=21){modal('Campanha concluída','<p>Final: '+(S.ending==='good'?'Irmãos até o fim':'Um império solitário')+'</p><p>Modo livre disponível. Você pode rever a decisão final e obter o outro troféu sem alterar o save principal.</p><button onclick="decision(true)">Repetir decisão final</button> <button onclick="chapterList()">Rever capítulos</button>','missions');return}let m=missionDefs[S.mission],e=episode(S.mission);modal(m[0]+' • '+e[1],'<p style="color:#81e6c7">'+e[0]+' • '+e[2]+'</p><p>'+esc(m[4])+'</p><p><b>Objetivo:</b> '+esc(missionGoal(m))+'</p><p>Missão '+(S.mission+1)+'/21 • '+(S.missionActive?'Em andamento':'Disponível')+'</p><button class="primary" onclick="startMission()">'+(S.missionActive?'Retomar':'Iniciar missão')+'</button>'+(S.missionActive?' <button onclick="closeModal();watchEpisode(S.mission)">Rever cena</button>':'')+(S.mission?' <button onclick="chapterList()">Rever capítulos</button>':''),'missions')}
+const screenplay=[
+['Vila Oeste','O último carregamento','Há nove anos','farm','CAIXA 09',
+ [2,'Michael, o caminhão voltou vazio. Cadê o pagamento do pessoal?'],
+ [0,'O fiscal mandou eu assinar aqui. Disse que o dinheiro cai amanhã.'],
+ [2,'Você leu o verso? Michael? Ei, volta aqui!'],
+ [1,'Eu tinha doze anos. Lembro da minha mãe na varanda, de uniforme, esperando aquele caminhão.'],
+ [1,'Hoje chegou uma caixa na porta dela. Uma banana fresca, um recibo velho e a chave do galpão de Vila Oeste.']],
+['Vila Oeste','A lista da varanda','Hoje • 06h15','farm','47 NOMES',
+ [1,'Quarenta e sete nomes. Minha mãe é a número 32. Tem uma digital do lado.'],
+ [3,'Sua mãe assinava o nome inteiro. Até no fiado da padaria.'],
+ [1,'Foi você que mandou a caixa, Yas?'],
+ [3,'Só fiz a entrega. A última pessoa que pagou pelo frete deixou um endereço em Ouro Velho.']],
+['Ouro Velho','Quilometragem zero','Oficina da avenida','garage','PLACA 09',
+ [1,'Nove anos atrás, o caminhão da cooperativa sumiu. Hoje tá anunciado como seminovo.'],
+ [3,'No anúncio diz “único dono”. Na ficha tem três.'],
+ [1,'Um deles é o Michael. Todo mundo lá em casa acha que ele morreu.'],
+ [3,'Então vai na concessionária e descobre quem tá pagando as parcelas.']],
+['Ouro Velho','O piloto reserva','Antes da largada','race','GRID 09',
+ [0,'Para de olhar pra mim desse jeito. Vim buscar o caminhão e você tá sentado no meu capô.'],
+ [1,'Minha mãe esperou nove anos por uma explicação. Posso esperar mais cinco minutos.'],
+ [0,'O patrocinador leva o vencedor pra uma foto com o caminhão. Quero ver o que pintaram por cima da porta.'],
+ [1,'Você fica pra foto. Eu dirijo. E depois você me conta tudo.']],
+['Estrada Leste','A tinta descascada','Fim de tarde','road','LOTE 09',
+ [1,'Na volta de apresentação a tinta soltou. Olha o que apareceu embaixo do número.'],
+ [0,'É o selo da cooperativa. O fiscal disse que o caminhão tinha virado sucata.'],
+ [1,'O endereço aqui é de uma joalheria em Vice.'],
+ [0,'Franklin, tem uma pessoa que não pode saber que você me encontrou.'],
+ [1,'Se for o Trevor, ele já mandou seis áudios.']],
+['Vice City','A etiqueta','Galeria das joalherias','neon','LOTE 09',
+ [0,'Quando a cooperativa fechou, eu guardei uma etiqueta de cada lote. Faltou a nove.'],
+ [1,'As caixas de joias também têm esse número. Por que uma joalheria tá na folha de pagamento da minha mãe?'],
+ [0,'A resposta deve estar no registro que acompanha a mercadoria.'],
+ [1,'Então eu vou levar uma amostra. Não some de novo.']],
+['Vice City','Uma segunda via','Depois do jornal','neon','VIA 02',
+ [1,'Passei a noite olhando pra essa etiqueta. Agora descobri que ela descola.'],
+ [0,'Tem outra por baixo?'],
+ [1,'Um recibo. Assinado por você. Ontem.'],
+ [3,'Traz a mercadoria pro Distrito Clandestino. Tenho um livro de entregas e uma lupa que já resolveu dois divórcios.']],
+['Distrito Clandestino','Chamada perdida','Fundos do Yasmonkey','yard','CHAMADA 07',
+ [3,'A assinatura é impressa. Toda cópia tem a mesma mancha no M.'],
+ [2,'O M é do Michael? Eu carreguei o caixão desse sujeito!'],
+ [1,'Trevor, antes de você desligar, preciso que veja uma coisa.'],
+ [2,'Tô no Clandestino. Se ele estiver aí, traz ele junto.']],
+['Distrito Clandestino','Nove anos','Chamada em grupo','yard','09 ANOS',
+ [2,'Eu levava uma banana pro teu túmulo todo domingo. Sabe quanto custa fruta fora de época?'],
+ [0,'Eu vi uma vez. Tava do outro lado da rua.'],
+ [2,'Você me viu lá e foi embora?'],
+ [0,'Foi a coisa mais covarde que eu fiz. E olha que a lista é comprida.'],
+ [1,'Trevor, agora é com você. Por onde começamos?']],
+['Distrito Clandestino','O livro azul','Pátio de carga','yard','LIVRO AZUL',
+ [2,'O homem que comprou o galpão levou nosso livro azul. Guardava até o papel do primeiro cafezinho.'],
+ [0,'Aquele que você lançou como despesa de transporte?'],
+ [2,'Eu andei três quadras pra buscar.'],
+ [1,'Se o livro ainda estiver com a gangue, dá pra comparar as datas com a folha falsa.']],
+['Distrito Industrial','O turno fantasma','Portão da fábrica','factory','TURNO 03',
+ [2,'No livro azul, a fábrica encerrou o terceiro turno em abril.'],
+ [1,'Na conta da prefeitura, esse turno continua recebendo até hoje.'],
+ [0,'O nome do fiscal tá em todas as páginas. Bento Vale.'],
+ [1,'Quero ver essa fábrica com meus próprios olhos.']],
+['Distrito Industrial','Firma aberta','Escritório de compras','factory','PEDIDO 32',
+ [1,'Tem um aviso no portão. Fornecedores podem consultar os pedidos antigos.'],
+ [2,'Serve uma empresa de verdade ou a minha locadora de carrinhos de mão?'],
+ [0,'A que você fechou por falta de carrinho?'],
+ [1,'Vou consultar o cadastro com uma empresa nossa. Quero descobrir quem assinou o pedido 32.']],
+['Ouro Velho','A última série','Banana Gym','gym','ARMÁRIO 32',
+ [1,'O pedido foi entregue aqui. Minha mãe trabalhava na recepção depois do turno na fábrica.'],
+ [2,'Ela colou meu recorde de levantamento na parede. Ainda tá lá!'],
+ [0,'Embaixo tem um bilhete. “Só entreguem a chave do armário depois do treino.”'],
+ [1,'É a letra dela. Até numa investigação ela dá um jeito de me tirar do sofá.']],
+['Distrito Clandestino','O lado B','Fita do armário 32','yard','FITA 32',
+ [1,'Tinha uma fita no armário. De um lado, aula de aeróbica. Do outro, a voz do Vale.'],
+ [3,'Se você quer ouvir o fim, traz uma encomenda. Meu toca-fitas tá funcionando na base do carinho.'],
+ [2,'Eu pago o conserto.'],
+ [3,'Você ainda me deve um toca-fitas, Trevor.']],
+['Vice City','A voz na fita','Gravação recuperada','neon','ARQUIVO 09',
+ [4,'Guarda os originais no Megabanco. Se alguém perguntar, os quarenta e sete receberam.'],
+ [0,'Pausa. Tem outra voz no fundo.'],
+ [1,'É a minha mãe. Ela pergunta se ele consegue dormir à noite.'],
+ [2,'Foi ela que gravou tudo. E foi ela que mandou a caixa, né?'],
+ [1,'Vou perguntar quando tiver os contratos na mão.']],
+['Vice City','Os originais','Megabanco','vault','47 CONTRATOS',
+ [0,'No dia que eu assinei, o Vale virou a página antes de me deixar ler.'],
+ [1,'E você passou nove anos sem voltar pra conferir?'],
+ [0,'Passei nove anos torcendo pra nunca descobrir. Hoje eu vou até o fim.'],
+ [2,'O Yas fica com as bolsas. Os papéis vão pra quem tá com o nome neles.']],
+['Vice City','Ao vivo','Grade de largada','race','MACACO NEWS',
+ [1,'O contrato diz que o Michael abriu mão do salário de todo mundo. Aqui tá a página que faltava.'],
+ [0,'Eu vou contar isso na frente das câmeras. Com meu nome e meu rosto.'],
+ [2,'A entrevista do vencedor vai ao ar sem corte. E adivinha quem entrega o troféu?'],
+ [1,'Bento Vale. Vou fazer ele esperar no pódio.']],
+['Ouro Velho','Microfone aberto','Depois da corrida','city','NO AR',
+ [4,'Desliguem esse microfone. Franklin, a gente pode conversar em particular?'],
+ [1,'A luz vermelha ainda tá acesa, doutor.'],
+ [4,'Dez mil. Só preciso que você diga que os dois inventaram essa história.'],
+ [1,'Se quer uma resposta, vai ter que me encontrar em Ouro Velho.']],
+['Ouro Velho','A terceira cadeira','Mesa da cozinha','home','DOMINGO',
+ [0,'Eu que mandei a banana. A sua mãe mandou a chave. Ela me fez prometer que eu ia aparecer dessa vez.'],
+ [1,'Ela pôs três cadeiras na varanda. Achei que uma era pra ela.'],
+ [2,'Eu fico de pé. Ainda tô decidindo se consigo sentar do lado desse cara.'],
+ [1,'Vamos pra casa. Tem café e tem um monte de coisa que precisa ser dita.']],
+['Ouro Velho','O preço de uma assinatura','A última ligação','home','M$ 10.000',
+ [4,'O dinheiro cai na hora. Você fica com o crédito pela denúncia e os dois levam a culpa.'],
+ [0,'Meu nome já tá nesses papéis. Se quiser me deixar de fora da sua vida, eu entendo.'],
+ [2,'Eu quero meu amigo de volta. Mas não vou escolher por você.'],
+ [1,'Tem uma caneta na mesa. É a mesma que a minha mãe usava pra assinar o nome inteiro.']],
+['Vila Oeste','A mesa comprida','Seis meses depois','farm','47 PAGOS',
+ [1,'Foi preciso juntar quatro mesas pra caber todo mundo. Minha mãe fez questão de conferir cada recibo.'],
+ [0,'Assinei o meu por último. Li até o nome da gráfica.'],
+ [2,'Michael, domingo você vem comigo. Preciso cancelar uma entrega no cemitério.'],
+ [1,'Na volta, os dois brigaram pela última banana. Pela primeira vez em nove anos, ninguém foi embora.']]
+];
+const lonely=['Ouro Velho','Uma luz acesa','Seis meses depois','city','32 • PENDENTE',
+ [1,'O Vale mandou emoldurar o cheque. A moldura custou mais que o meu primeiro carro.'],
+ [1,'Na televisão me chamam de herói. Minha mãe ainda guarda a folha com os quarenta e sete nomes.'],
+ [1,'Hoje apareceu uma banana na varanda. Dessa vez, sem bilhete.'],
+ [1,'Botei três cadeiras na mesa. Depois guardei duas.']];
+function storyScene(i){return episode(i).slice(5)}
+function episode(i){return i===20&&S.ending==='bad'?lonely:screenplay[i]}
+function watchEpisode(i,done){
+ const info=episode(i);cutscene(missionDefs[i][0]+' • '+info[1],storyScene(i),done,info,i)
+}
+function startMission(){if(film||switching||race||S.special||cab)return;let m=missionDefs[S.mission];if(!m)return;if(S.missionActive){closeModal();if(m[2]==='decision')decision(false);else if(m[2]==='finish')watchEpisode(S.mission,completeMission);else missionCheck();return}closeModal();let idx=S.mission;watchEpisode(idx,()=>{if(S.mission!==idx)return;S.missionActive=true;S.missionBase=metric(m[2]);if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();else missionCheck();save(true)})}
+function missionCheck(kind,val){if(!S.missionActive||S.mission>=21)return;let m=missionDefs[S.mission],k=m[2],ok=S.mission===16?kind==='podium'&&val===3:
+ k==='business'&&p().businesses[p().room]?true:
+ k==='gym'&&trained()&&roomType()==='gym'?true:
+ k==='loot'?kind==='jewelWin':k==='reach'?p().zone===m[3]&&!p().room:k==='visit'?roomType()===m[3]:k==='switch'?S.active===m[3]:['race','deliver','base','business','gym','mega'].includes(k)?metric(k)>=S.missionBase+m[3]:false;if(ok)completeMission()}
 let specialTime=0;
 function startSpecial(){
  const q=S.special;
@@ -1134,11 +1354,28 @@ function specialFrame(dt){
  if(t<.55)rect(0,0,960,640,'rgba(0,0,0,'+(1-t/.55)+')');
  $('hint').textContent='Enter ou clique para avançar • Esc para pular'
 }
-function completeMission(){if(!S.missionActive)return;
+function completeMission(){if(!S.missionActive||S.mission>=21)return;
  if((S.mission===5&&roomType()==='jewel')||(S.mission===15&&roomType()==='mega'))S.special={mega:S.mission===15,place:roomBuilding().name,home:false};
  S.missionActive=false;S.mission++;stat('missions');earn(250+S.mission*30,'Bônus da missão');toast('MISSÃO CONCLUÍDA');save(true)}
-function decision(replay=false){modal('A última decisão','<p>Um agente corrupto oferece uma fortuna para Franklin abandonar os companheiros. O que você escolhe?</p><div class="items"><button onclick="endStory(\'good\','+replay+')">A • Permanecer leal</button><button onclick="endStory(\'bad\','+replay+')">B • Aceitar o acordo</button></div>','decision')}
-function endStory(end,replay){closeModal();cutscene(end==='good'?'Irmãos até o fim':'Um império solitário',end==='good'?[[1,'Nenhum império vale perder meus amigos.'],[0,'Então vamos acabar com esse esquema juntos.'],[2,'Alguém falou em comemorar na Banana Deluxe?']]:[[1,'Eu escolhi o dinheiro.'],[0,'Você não sabe o que está perdendo.'],[1,'A cidade é minha, mas o silêncio ficou.']],()=>{stat(end);if(!replay){S.ending=end;if(end==='bad'){syncCar();S.active=1;if(!S.visited.includes(p().zone))S.visited.push(p().zone);spawnScene();earn(10000,'Acordo final')}completeMission()}save(true)})}
+const endings={
+ good:[[1,'Doutor Vale? Minha mãe perguntou se o senhor voltou a dormir bem.'],[4,'Quem mais tá ouvindo essa ligação?'],[1,'Os quarenta e sete. O microfone tá na mesa.'],[0,'Eu assinei sem ler. Amanhã vou depor e assumir a minha parte.'],[2,'Eu vou com você. Dessa vez me espera no portão.']],
+ bad:[[1,'Pode fazer o depósito. Eu assino.'],[4,'Uma via pra você, a outra fica comigo. E a gravação?'],[1,'Tá na gaveta. O que vai acontecer com eles?'],[4,'Não era essa a pergunta que você devia ter feito antes de assinar?'],[1,'Quando eu cheguei na varanda, as duas xícaras ainda estavam quentes.']]
+};
+function decision(replay=false){
+ modal('A última ligação','<p>Vale espera na linha. Na mesa estão o contrato, a gravação da sua mãe e um cheque de M$ 10.000.</p><div class="items"><button class="primary" onclick="endStory(\'good\','+replay+')">Colocar a ligação no viva-voz e ficar com os amigos</button><button onclick="endStory(\'bad\','+replay+')">Assinar o acordo e aceitar M$ 10.000</button></div><p>'+(replay?'Reprise • sua escolha original será mantida.':'O acordo deixa apenas Franklin disponível no modo livre.')+'</p>','decision')
+}
+function endStory(end,replay=false){
+ if(!Object.hasOwn(endings,end)||modalKind!=='decision'||(replay?S.mission!==21:S.mission!==19||!S.missionActive))return;
+ closeModal();cutscene(end==='good'?'Irmãos até o fim':'Um império solitário',endings[end],()=>{
+ stat(end);
+ if(!replay){
+ S.ending=end;
+ if(end==='bad'){syncCar();S.active=1;if(!S.visited.includes(p().zone))S.visited.push(p().zone);spawnScene();earn(10000,'Acordo final')}
+ completeMission()
+ }
+ save(true)
+ },['Ouro Velho','A ligação','23h47','home',end==='good'?'VIVA-VOZ':'ACORDO ASSINADO'],19)
+}
 function switchMenu(){if(race||p().wanted||p().gang){log('Troca indisponível durante perseguição ou corrida.');return}modal('Trocar protagonista','<div class="grid">'+people.map((a,i)=>'<button style="border-color:'+a.color+'" onclick="switchTo('+i+')" '+(S.ending==='bad'&&i!==1?'disabled':'')+'><div style="font-size:32px"'+ '>' +portrait(i,true)+'</div><b>'+a.name+'</b><br><small>'+zones[S.chars[i].zone].name+'</small><br>'+fmt(S.chars[i].cash)+'</button>').join('')+'</div><p>Escolha um protagonista. Seus bens são individuais.</p>','switch')}
 function switchTo(i){if(i===S.active){closeModal();return}if(S.ending==='bad'&&i!==1)return;danceUntil=0;syncCar();save(true);closeModal();switching={from:S.active,to:i,start:performance.now(),changed:false};keys.clear();}
 function showMap(){let rows=regionGrid;modal('Mapa da metrópole','<p>Siga as placas verdes • ✓ visitado</p><div class="mapgrid">'+rows.flat().map(id=>zones[id]?'<div class="'+(p().zone===id?'here':'')+'">'+esc(zones[id].name)+(S.visited.includes(id)?' ✓':'')+'</div>':'<span>'+id+'</span>').join('')+'</div>','map')}
@@ -1149,9 +1386,9 @@ function showMessages(){modal('Mensagens',bulletinList()+'<p>'+esc(S.event?'Even
 function showBank(){modal('Banco digital','<p class="money">'+fmt(p().cash)+'</p><p>Saldo individual • Total ganho no jogo: '+fmt(metric('earned'))+'</p>','bank')}
 function showRadio(){modal('Rádio',buttons(['Desligado','Banana FM','Vice 80','Kong Rock'].map((n,i)=>item(n,S.radio===i?'Sintonizada':'Estação original','Selecionar',`setRadio(${i})`)).join('')),'radio')}
 function setRadio(i){S.radio=i;showRadio()}
-function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.4.6.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.4.7.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importSave(input){let f=input.files[0];if(!f)return;f.text().then(t=>{let v=compactSave(JSON.parse(t));if(!Number.isFinite(v.time)||!Number.isFinite(v.clock)||!Number.isInteger(v.mission)||v.mission<0||v.mission>21||v.version!==1||!Array.isArray(v.chars)||v.chars.length!==3||!v.chars.every(c=>Object.hasOwn(zones,c.zone)&&(!c.room||layouts[c.zone].some(b=>b.id===c.room))&&Array.isArray(c.owned)&&c.owned.length&&[...c.owned,...(c.car?[c.car]:[])].every(v=>Object.hasOwn(carTypes,v.type)&&Array.isArray(v.cargo))&&c.ammo&&c.businesses&&Array.isArray(c.loot)&&Number.isInteger(c.wanted)&&c.wanted>=0&&c.wanted<=5)||!people[v.active]||!Array.isArray(v.visited)||!Array.isArray(v.unlocked)||!v.stats||!v.audio||!v.cooldowns||!Array.isArray(v.logs))throw Error('Save incompatível');resetGameState(v);log('Save importado.');updateUI()}).catch(()=>toast('Arquivo de save inválido.'))}
-function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.4.6</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
+function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.4.7</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
 function settings(){modal('Áudio', ['master','music','sfx'].map((k,i)=>'<div class="item"><label>'+['Geral','Música','Efeitos'][i]+'</label><input type="range" min="0" max="1" step="0.05" value="'+S.audio[k]+'" oninput="S.audio.\''+k+'\'=Number(this.value)" data-audio="'+k+'"></div>').join('')+'<button onclick="toggleSound();settings()">'+(S.audio.enabled?'Desligar som':'Ligar som')+'</button>','settings');document.querySelectorAll('[data-audio]').forEach(el=>{el.removeAttribute('oninput');el.oninput=()=>{S.audio[el.dataset.audio]=Number(el.value)}})}
 function toggleSound(){S.audio.enabled=!S.audio.enabled;$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';unlockAudio()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function round(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function line(x,y,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}function txt(s,x,y,size=12,c='#f8edcf',align='center'){ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
@@ -1448,7 +1685,7 @@ function cabMovie(q,t){
  let fade=Math.max(0,1-Math.abs(u)*6);if(fade)rect(0,0,960,640,'rgba(10,12,23,'+fade+')')
 }
 function cabFrame(dt){
- let q=cab;q.time+=dt;
+ let q=cab;if(!q)return;q.time+=dt;
  let t=q.skip?q.time:q.time-2.8*(q.path.length-1)+2.25;
  let route=!q.skip&&t<2.25;
  if(route)cabRoute(q);else if(t<5.92)cabMovie(q,t);else{finishCab();draw();return}
@@ -1773,7 +2010,7 @@ function draw(){
  ctx.save();ctx.translate(480,320);ctx.scale(1.31,1.31);ctx.translate(-480,-292);drawScene();ctx.restore()
 }
 function drawScene(){ctx.lineCap='round';ctx.lineJoin='round';ctx.clearRect(0,0,C.width,C.height);if(race){drawRace();return}if(p().room)drawRoom();else drawOutside();drawFinds();for(let n of currentNPC)monkey(n,n.kind==='dancer'?['#e977b7','#82d4ab','#b996dc','#ecbd78'][Math.abs(n.x)%4]:['#cd7255','#568bac','#59ac8c','#d9ab47','#935b95'][(n.look??=(Math.abs(n.x+2*n.y)%5))]);for(let n of enemies){if(n.patrol){if(n.hp>0)drawPatrol(n);continue}if(n.kind==='heli'&&n.hp>0){let [x,y]=smooth(n);circle(x,y+8,22,'#0003');round(x-11,y-15,22,33,7,'#535c4b');rect(x-5,y+13,10,22,'#535c4b');line(x-28*Math.cos(visualTime*25),y-28*Math.sin(visualTime*25),x+28*Math.cos(visualTime*25),y+28*Math.sin(visualTime*25),'#b3b6ac',3);txt('✦',x,y-24,13,'#e7d17b')}else monkey(n,n.kind==='gang'?'#a45b50':n.kind==='soldier'?'#7b875b':'#526f9c')}for(let b of bullets)if(b.end>S.time)line((b.x+.5)*T,(b.y+.5)*T,(b.tx+.5)*T,(b.ty+.5)*T,'#f7d17a',2);for(let b of placed){circle((b.x+.5)*T,(b.y+.5)*T,7,'#d5b660');txt(Math.ceil(b.end-S.time),(b.x+.5)*T,(b.y+.5)*T-12,13)}for(let b of particles){circle((b.x+.5)*T,(b.y+.5)*T,10+Math.sin(visualTime*9)*7,b.c+'99')}if(p().car)carDraw({...p().car,x:p().x,y:p().y},true,driverPose());else monkey(p(),person().color,true);if(!p().room){let dark=(S.clock%1440<360||S.clock%1440>1140);if(dark)rect(0,0,C.width,C.height,'#0d1b3a44');streetLife(dark);if(S.event?.zone===p().zone){if(!S.event.claimed){circle(18.5*T,12.5*T,13,'#f7d36c');txt('!',18.5*T,12.5*T,19,'#352a16')}round(300,55,360,26,5,'#302b15d9');txt('EVENTO • '+S.event.type,480,68,13,'#f8d47e')}}if(switching){let t=(performance.now()-switching.start)/1500;rect(0,0,C.width,C.height,`rgba(7,14,11,${Math.sin(Math.PI*clamp(t,0,1))*.94})`);txt('TROCANDO PARA '+people[switching.to].name.toUpperCase(),480,320,23,people[switching.to].color)}}
-function updateUI(){let a=p(),m=missionDefs[S.mission],b=roomBuilding();$('place').textContent=race?circuits[race.index].name:zones[a.zone].name+(b?' • '+b.name:'');let hh=Math.floor(S.clock%1440/60),mm=Math.floor(S.clock%60);$('clock').textContent='Dia '+(1+Math.floor(S.clock/1440))+' • '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('money').textContent=fmt(a.cash);$('stars').textContent='★'.repeat(a.wanted)+'☆'.repeat(5-a.wanted)+(a.gang?' • G'+a.gang:'')+(a.wanted&&a.searchEnd!=null?' • Busca '+Math.max(0,Math.ceil(a.searchEnd-S.time-1e-7))+'s':'');$('name').textContent=person().name;$('name').style.color=person().color;$('life').textContent=Math.ceil(a.hp)+'/'+maxHP()+' HP';$('hpbar').style.width=clamp(a.hp/maxHP()*100,0,100)+'%';$('gear').textContent=(held(a)?itemName(held(a))+(held(a)==='Granada'?' [2] Lançar':' • '+a.ammo[a.gun]+' munições'):'Mãos livres [0]')+' • Granadas: '+a.grenades+' • Kits: '+a.kits+(a.car?' • '+a.car.type+' N'+tier(a.car.type)+' '+Math.max(0,Math.ceil(a.car.hp))+' HP':'');$('missionTitle').textContent=m?m[0]+' — '+m[1]:'História concluída';$('objective').textContent=m?(S.missionActive?missionGoal(m):'Inicie a próxima missão.'):'Modo livre • final '+(S.ending==='good'?'bom':'ruim');$('progress').style.width=(S.mission/21*100)+'%';$('worldStat').textContent=S.visited.length+'/'+regionCount+' regiões';$('trophyStat').textContent='🏆 '+S.unlocked.length+'/40';$('eventStat').textContent=S.event?S.event.type+' • '+zones[S.event.zone].name:'Nenhum evento ativo';const found=nearbyFind();$('hint').textContent=!race&&b?.type==='jewel'&&roomSession.showcases?'3 • Recolher vitrines • '+fmt(roomSession.displayValue??500):!race&&b&&waitMessage(b)?waitMessage(b)+' • 4 sair':found?'E • Pegar '+found.loot[0]+' • venda por '+fmt(found.loot[1]):race?'WASD • Siga os checkpoints':danceUntil>S.time?'Dançando • '+Math.ceil(danceUntil-S.time)+'s':bankHere()?bankGoal()+' • 4 sair':b?b.name+' • 9 interagir • 4 sair'+(['bank','mega','jewel'].includes(b.type)?' • 3 desafio'+(bankHere()?' • '+bankGoal():''):''):nearestBuilding()?'4 — Entrar em '+nearestBuilding().name:'WASD • 4 entrar • M celular • TAB trocar';$('log').innerHTML=S.logs.slice(0,7).map(x=>'<div>'+esc(x)+'</div>').join('')}
+function updateUI(){let a=p(),m=missionDefs[S.mission],b=roomBuilding();$('place').textContent=race?circuits[race.index].name:zones[a.zone].name+(b?' • '+b.name:'');let hh=Math.floor(S.clock%1440/60),mm=Math.floor(S.clock%60);$('clock').textContent='Dia '+(1+Math.floor(S.clock/1440))+' • '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('money').textContent=fmt(a.cash);$('stars').textContent='★'.repeat(a.wanted)+'☆'.repeat(5-a.wanted)+(a.gang?' • G'+a.gang:'')+(a.wanted&&a.searchEnd!=null?' • Busca '+Math.max(0,Math.ceil(a.searchEnd-S.time-1e-7))+'s':'');$('name').textContent=person().name;$('name').style.color=person().color;$('life').textContent=Math.ceil(a.hp)+'/'+maxHP()+' HP';$('hpbar').style.width=clamp(a.hp/maxHP()*100,0,100)+'%';$('gear').textContent=(held(a)?itemName(held(a))+(held(a)==='Granada'?' [2] Lançar':' • '+a.ammo[a.gun]+' munições'):'Mãos livres [0]')+' • Granadas: '+a.grenades+' • Kits: '+a.kits+(a.car?' • '+a.car.type+' N'+tier(a.car.type)+' '+Math.max(0,Math.ceil(a.car.hp))+' HP':'');$('missionTitle').textContent=m?m[0]+' — '+episode(S.mission)[1]:'História concluída';$('objective').textContent=m?(S.missionActive?missionGoal(m):'Inicie a próxima missão.'):'Modo livre • final '+(S.ending==='good'?'bom':'ruim');$('progress').style.width=(S.mission/21*100)+'%';$('worldStat').textContent=S.visited.length+'/'+regionCount+' regiões';$('trophyStat').textContent='🏆 '+S.unlocked.length+'/40';$('eventStat').textContent=S.event?S.event.type+' • '+zones[S.event.zone].name:'Nenhum evento ativo';const found=nearbyFind();$('hint').textContent=!race&&b?.type==='jewel'&&roomSession.showcases?'3 • Recolher vitrines • '+fmt(roomSession.displayValue??500):!race&&b&&waitMessage(b)?waitMessage(b)+' • 4 sair':found?'E • Pegar '+found.loot[0]+' • venda por '+fmt(found.loot[1]):race?'WASD • Siga os checkpoints':danceUntil>S.time?'Dançando • '+Math.ceil(danceUntil-S.time)+'s':bankHere()?bankGoal()+' • 4 sair':b?b.name+' • 9 interagir • 4 sair'+(['bank','mega','jewel'].includes(b.type)?' • 3 desafio'+(bankHere()?' • '+bankGoal():''):''):nearestBuilding()?'4 — Entrar em '+nearestBuilding().name:'WASD • 4 entrar • M celular • TAB trocar';$('log').innerHTML=S.logs.slice(0,7).map(x=>'<div>'+esc(x)+'</div>').join('')}
 const controls=[['1','Soco',punch],['2','Usar na mão',useHand],['3','Desafio',rob],['4','Porta',door],['5','Veículo',carAction],['6','Loja',interact],['7','Curar',heal],['8','Guardar',putAway],['9','Interagir',interact],['0','Inventário',showInventory],['M','Celular',phone],['V','Solicitar carro',requestCar],['TAB','Trocar',switchMenu],['R','Rádio',showRadio],['E','Pegar item',collectFind],['T','Porta-malas',trunk],['B','Roupas',wardrobe]];const actions=Object.fromEntries(controls.map(([k,n,f])=>[k.toLowerCase(),f]));for(let [k,n,f] of controls){let b=document.createElement('button');b.innerHTML='<kbd>'+k+'</kbd> '+n;b.onclick=()=>{if(!S.special&&!cab&&!paused&&!switching&&(!race||k==='R')){f();updateUI()}};$('actions').append(b)}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(S.special){e.preventDefault?.();if(!e.repeat&&(k==='escape'||k==='enter'))specialInput(k==='escape');return}if(cab){e.preventDefault?.();if(!e.repeat&&k==='enter')skipCab();return}if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;if(['tab','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='escape'){if(switching||e.repeat)return;if(paused)closeModal();else if(race){race=null;log('Corrida abandonada.')}else menu();return}if(paused){if(k==='enter'&&modalKind==='cutscene'){e.preventDefault?.();if(!e.repeat)$('nextScene')?.click()}return}if(switching||e.repeat&&!keys.has(k))return;keys.add(k);if(!e.repeat&&actions[k]){if(race&&k!=='r')return;actions[k]();updateUI()}});window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(driveMotion&&steeringDir()<0)driveMotion.stopped=true});window.addEventListener('blur',()=>{keys.clear();save(true)});C.addEventListener('click',e=>{if(S.special){specialInput(false);return}if(cab){skipCab();return}let r=C.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(roomType()==='home'){x=15+(x-15)/1.31;y=292/32+(y-10)/1.31}target=[...enemies,...currentNPC].filter(n=>n.hp>0&&inActorRange(n,x,y)).sort((a,b)=>dist(p(),a)-dist(p(),b))[0]||null;C.focus()});$('sound').onclick=toggleSound;$('saveBtn').onclick=()=>{syncCar();save()};$('menuBtn').onclick=menu;$('mapBtn').onclick=showMap;$('missionBtn').onclick=showMissions;$('trophyBtn').onclick=showTrophies;
 const steering={w:0,arrowup:0,d:1,arrowright:1,s:2,arrowdown:2,a:3,arrowleft:3};
@@ -1811,11 +2048,23 @@ function driverPose(){
  let k=Math.min(1,t*1.6);
  return [(m.x+.5+(u.x-m.x)*f)*T,(m.y+.5+(u.y-m.y)*f)*T,m.old+diff*k*k*(3-2*k)]
 }
+function walkInterval(a){
+ const agility=clamp(Number(a.agility)||0,0,100);
+ const base=a.room?.205:.19;
+ return base/(1+.15*agility/100)+(a.bagUntil>S.time?.055:0)
+}
 function tick(dt){let a=p();S.time+=dt;S.clock+=dt*3;if(race){if(a.wanted&&a.searchEnd!=null)a.searchEnd+=dt;advanceRivals(race,dt);driveStep(a);return}
  if(a.car)driveStep(a);
- else if(S.time>=moveAt){let d=steeringDir();if(d>=0){moveAt=S.time+.18-a.agility*.0007+(a.bagUntil>S.time?.055:0);move(...driveAxes[d])}}
+ else if(S.time+1e-8>=moveAt){
+ const d=steeringDir();
+ if(d>=0){
+ const lag=S.time-moveAt;
+ moveAt=S.time+walkInterval(a)-(lag>=0&&lag<dt?lag:0);
+ move(...driveAxes[d])
+ }
+ }
  if(keys.has('2')&&held(a)===a.gun)fire();if(reportAt&&S.time>=reportAt)resolveReport(a);bankUpdate();guardsTick();fleeTick();if(currentNPC.some(n=>n.gone))currentNPC=currentNPC.filter(n=>!n.gone);newsTick();trafficTick();respawnEnemies();tickNPC(dt);if(a.wanted===5){S.stats.five=(S.stats.five||0)+dt;if(S.stats.five>=300&&!S.unlocked.includes(9))checkTrophies()}for(let b of placed){if(b.end<=S.time&&!b.done){b.done=true;sound('boom');particles.push({x:b.x,y:b.y,t:S.time+.65,c:'#f3a956'});for(let n of [...currentNPC,...enemies])if(dist(n,b)<=4)hitEntity(n,110);if(dist(a,b)<=3)damage(35,'bump')}}placed=placed.filter(b=>!b.done);particles=particles.filter(b=>b.t>S.time);bullets=bullets.filter(b=>b.end>S.time);if(danceUntil&&(dancerIndex!==S.active||roomType()!=='club'))danceUntil=0;if(danceUntil&&S.active===2&&roomType()==='club')S.stats.dance=Math.min(60,(S.stats.dance||0)+Math.max(0,Math.min(dt,danceUntil-S.time+dt)));
  if(danceUntil&&S.time>=danceUntil){if(S.active===2){S.stats.dance=Math.ceil(S.stats.dance||0);checkTrophies()}danceUntil=0;log('Dança concluída!')}for(let ch of S.chars)for(let [id,o] of Object.entries(ch.businesses)){let b=findBuilding(id);if(b)o.balance+=bizIncome[b.type]*multip[o.level-1]*dt/60}if(S.time>=S.eventAt){let types=['Carro raro','Mercadoria misteriosa','Desconto na loja','Corrida especial','Movimento de gangue'];let zone=['ouro','clan','industrial','oeste','vice'][rnd(0,4)];S.event={type:types[rnd(0,4)],zone,until:S.time+120,claimed:false};S.eventAt=S.time+rnd(120,300);log('📱 '+S.event.type+' em '+zones[zone].name);sound('phone')}if(S.event&&S.time>S.event.until)S.event=null;music();if(S.time-saveAt>=12){saveAt=S.time;syncCar();save(true)}}
-function frame(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;visualTime+=dt;puzzleClock();if(S.special){specialFrame(dt);requestAnimationFrame(frame);return}if(cab){cabFrame(dt);requestAnimationFrame(frame);return}if(switching){if(!switching.changed&&now-switching.start>750){switching.changed=true;S.active=switching.to;if(!S.visited.includes(p().zone)){S.visited.push(p().zone);checkTrophies()}spawnScene();missionCheck();save(true)}if(now-switching.start>1500)switching=null}else if(!paused)tick(dt);draw();if(puzzle?.type==='jewel'&&modalKind==='puzzle')$('react140')?.getContext('2d').drawImage(C,220,162,480,106,0,0,480,106);crimeStrip();if(now-uiAt>130){uiAt=now;updateUI()}requestAnimationFrame(frame)}
+function frame(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;visualTime+=dt;if(film&&modalKind==="cutscene")filmFrame(film.g,film,Math.max(0,(now-film.start)/1000));puzzleClock();if(S.special){specialFrame(dt);requestAnimationFrame(frame);return}if(cab){cabFrame(dt);requestAnimationFrame(frame);return}if(switching){if(!switching.changed&&now-switching.start>750){switching.changed=true;S.active=switching.to;if(!S.visited.includes(p().zone)){S.visited.push(p().zone);checkTrophies()}spawnScene();missionCheck();save(true)}if(now-switching.start>1500)switching=null}else if(!paused)tick(dt);draw();if(puzzle?.type==='jewel'&&modalKind==='puzzle')$('react140')?.getContext('2d').drawImage(C,220,162,480,106,0,0,480,106);crimeStrip();if(now-uiAt>130){uiAt=now;updateUI()}requestAnimationFrame(frame)}
 spawnScene();checkTrophies();updateUI();$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';requestAnimationFrame(frame);window.addEventListener('beforeunload',()=>{syncCar();save(true)});let hasSave=false;try{hasSave=!!localStorage.getItem(SAVE)}catch{}if(!hasSave&&!S.special){modal('🍌 Bem-vindo a Metropolis','<p>Três protagonistas. Uma cidade de macacos. Uma quantidade preocupante de bananas.</p><p>Use <b>WASD</b> para andar, <b>4</b> para entrar nos locais, <b>M</b> para celular e <b>TAB</b> para trocar de personagem. Comece a campanha pelo painel à direita ou explore livremente.</p><button class="primary" onclick="closeModal();save(true)">Jogar</button>','intro')}
 </script></body></html>
