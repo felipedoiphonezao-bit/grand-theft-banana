@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.3.3 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.3.4 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.save.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -380,7 +380,7 @@ function grenade(){
 }
 function heal(){if(p().kits<=0){log('Sem kits médicos.');return}p().kits--;p().hp=Math.min(maxHP(),p().hp+50);recover(p());sound('open');log('Kit médico usado.')}
 function maxHP(){return 100+Math.floor(p().endurance/2)}
-function damage(n,kind='shot'){let a=p();if(a.car){a.car.hp-=n*(a.car.type==='Blindado'?.25:.65)/(1+a.car.armor*.25);if(a.car.hp<=0){syncCar();a.car=null;particles.push({x:a.x,y:a.y,t:S.time+.7,c:'#f0894f'});sound('boom');a.hp-=25;markHit(a,'bump');log('Veículo destruído.')}}else{a.hp-=n;markHit(a,kind)}if(a.hp<=0){a.hp=maxHP();delete a.marks;a.cash=Math.max(0,a.cash-50);a.car=null;a.wanted=0;resetSearch(a);a.gang=0;a.pendingPolice=null;visitZone('ouro');log('Você retornou ao hospital. Taxa de até M$ 50.');save(true)}}
+function damage(n,kind='shot'){let a=p();if(a.car){a.car.hp-=n*((carTypes[a.car.type].base||a.car.type)==='Blindado'?.25:.65)/(1+a.car.armor*.25);if(a.car.hp<=0){syncCar();a.car=null;particles.push({x:a.x,y:a.y,t:S.time+.7,c:'#f0894f'});sound('boom');a.hp-=25;markHit(a,'bump');log('Veículo destruído.')}}else{a.hp-=n;markHit(a,kind)}if(a.hp<=0){a.hp=maxHP();delete a.marks;a.cash=Math.max(0,a.cash-50);a.car=null;a.wanted=0;resetSearch(a);a.gang=0;a.pendingPolice=null;visitZone('ouro');log('Você retornou ao hospital. Taxa de até M$ 50.');save(true)}}
 function newPatrol(x,y,level){
  return {x,y,hp:level>=4?110:65,kind:level>=4?'soldier':'cop',patrol:true,type:'Sedã',color:'#243c60',dir:0,last:S.time,step:S.time+.15}
 }
@@ -451,22 +451,40 @@ const models=[
  ['Van',2,'#eca64a'],['Picape',2,'#5cc1c8'],['Rally',2,'#f3ce47'],
  ['Blindado',3,'#8ba67a'],['Supercarro',3,'#ee73ae'],['Gran Turismo',3,'#b39cff']
 ];
+const editions=[
+ ['Hatch','Pop','#f598bf',1250,125,.145,8],
+ ['Sedã','Executivo','#394673',2200,165,.138,12],
+ ['Muscle','Vulcão','#f68532',4600,195,.125,10],
+ ['Van','Expedição','#4a9d92',5500,230,.156,36],
+ ['Picape','Trilha','#ad5441',7800,295,.146,28],
+ ['Rally','Nevasca','#e4f6fe',11500,225,.113,12],
+ ['Blindado','Titã','#586178',26000,720,.158,20],
+ ['Supercarro','Eclipse','#252643',120000,185,.101,7],
+ ['Gran Turismo','Imperador','#efb535',250000,240,.100,10]
+];
+for(const [base,name,color,price,hp,step,cap] of editions){
+ const k=base+' '+name;
+ carTypes[k]={base,price,hp,step,cap};
+ models.push([k,models.find(m=>m[0]===base)[1],color])
+}
 const tier=k=>models.find(m=>m[0]===k)?.[1]||1;
-function showDealer(level=1,msg=''){
- const list=models.filter(m=>m[1]===level);
- let tabs=[1,2,3].map((n,i)=>`<button class="${n===level?'primary':''}" onclick="showDealer(${n})">Nível ${n} · ${['Rua','Especial','Elite'][i]}</button>`).join('');
+function showDealer(level=1,msg='',special=false){
+ const list=models.filter(m=>m[1]===level&&!!carTypes[m[0]].base===special);
+ const collected=models.filter(([k])=>p().owned.some(c=>c.type===k)).length;
+ const toggle=['Originais','Variantes'].map((label,i)=>`<button class="${special===!!i?'primary':''}" onclick="showDealer(${level},'',${!!i})">${label}</button>`).join('');
+ let tabs=[1,2,3].map((n,i)=>`<button class="${n===level?'primary':''}" onclick="showDealer(${n},'',${special})" >Nível ${n} · ${['Rua','Especial','Elite'][i]}</button>`).join('');
  let cards=list.map(([k],i)=>{
   let c=carTypes[k],enough=p().cash>=c.price;
-  return `<div class="item" style="flex-wrap:wrap;gap:8px"><canvas id="auto${i}" width="180" height="112" style="width:90px;background:#101e2b;border-radius:8px"></canvas><div style="flex:1;min-width:145px"><b>${k}</b><small>${c.hp} HP • ${c.cap} espaços</small><small>Velocidade ${Math.round(10/c.step)}/100</small></div><button ${enough?'':'disabled'} onclick="buyCar('${k}')">${enough?'Comprar · '+fmt(c.price):fmt(c.price)+' · sem saldo'}</button></div>`
+  return `<div class="item" style="flex-wrap:wrap;gap:8px"><canvas id="auto${i}" width="180" height="112" style="width:90px;background:#101e2b;border-radius:8px"></canvas><div style="flex:1;min-width:145px"><b>${k}${p().owned.some(c=>c.type===k)?' ✓':''}</b><small>${c.hp} HP • ${c.cap} espaços</small><small>Velocidade ${Math.round(10/c.step)}/100</small></div><button ${enough?'':'disabled'} onclick="buyCar('${k}')">${enough?'Comprar · '+fmt(c.price):fmt(c.price)+' · faltam '+fmt(c.price-p().cash)}</button></div>`
  }).join('');
- modal('Concessionária',`<div style="display:flex;gap:6px;flex-wrap:wrap">${tabs}</div><p>Saldo ${fmt(p().cash)} · ${msg||'Valores de fábrica'}</p>`+buttons(cards),'dealer');
+ modal('Concessionária',`<div style="display:flex;gap:6px;flex-wrap:wrap">${tabs}</div><div style="display:flex;gap:6px;align-items:center;margin-top:8px">${toggle}<b style="margin-left:auto">Coleção ${collected}/18</b></div><p>Saldo ${fmt(p().cash)} · ${msg||'Valores de fábrica'}</p>`+buttons(cards),'dealer');
  list.forEach(([k,,color],i)=>{let g=$('auto'+i).getContext('2d');g.save();g.translate(90,56);g.scale(4,4);carDraw({type:k,dir:1,hp:carTypes[k].hp,color},false,[0,0],g);g.restore()})
 }
 function buyCar(k){
  const m=models.find(v=>v[0]===k);
  if(!m||!pay(carTypes[k].price))return;
- p().owned.push(newCar(k,S.active,m[2]));stat('cars');if(k==='Supercarro')stat('super');if(k==='Blindado')stat('armor');
- save(true);showDealer(m[1],k+' na garagem!')
+ p().owned.push(newCar(k,S.active,m[2]));stat('cars');const base=carTypes[k].base||k;if(base==='Supercarro')stat('super');if(base==='Blindado')stat('armor');
+ save(true);showDealer(m[1],k+' na garagem!',!!carTypes[k].base)
 }
 
 function showWorkshop(){let c=p().car,b=roomBuilding();if(!c){modal('Oficina','<p>Entre dirigindo um carro para ver os serviços e a pintura.</p>'+buttons(b?businessMenu(b):''));return}modal('Oficina • '+c.type,'<div style="text-align:center;padding:15px;background:#101b15;border-radius:8px"><canvas id="paintPreview" width="400" height="160" style="aspect-ratio:5/2;max-width:400px;margin:auto"></canvas></div>'+buttons(item('Reparo',fmt(150)+' • '+Math.floor(c.hp)+' HP','Reparar',"service('repair')")+item('Motor nível '+c.engine,'M$ 800 • máximo 3','Melhorar',"service('engine')")+item('Turbo nível '+c.turbo,'M$ 1.200 • máximo 2','Melhorar',"service('turbo')")+item('Blindagem nível '+c.armor,'M$ 1.500 • máximo 3','Melhorar',"service('armor')")+item('Registrar veículo','M$ 500 • adiciona à sua garagem',c.owner===S.active?'':'Registrar',"service('register')"))+'<div class="item"><label>Cor <input id="paintColor" oninput="paintPreview()" type="color" value="'+esc(c.color)+'"></label><label><input type="checkbox" id="stripeOn" onchange="paintPreview()" '+(c.trim?'checked':'')+'> Faixa <input id="stripeColor" type="color" value="'+esc(c.trim||'#fff2cf')+'" oninput="paintPreview()"></label><button onclick="service(\'paint\')">Pintar M$ 200</button></div>'+buttons(b?businessMenu(b):''),'workshop');paintPreview()}
@@ -686,9 +704,9 @@ function showMessages(){modal('Mensagens',bulletinList()+'<p>'+esc(S.event?'Even
 function showBank(){modal('Banco digital','<p class="money">'+fmt(p().cash)+'</p><p>Saldo individual • Total ganho no jogo: '+fmt(metric('earned'))+'</p>','bank')}
 function showRadio(){modal('Rádio',buttons(['Desligado','Banana FM','Vice 80','Kong Rock'].map((n,i)=>item(n,S.radio===i?'Sintonizada':'Estação original','Selecionar',`setRadio(${i})`)).join('')),'radio')}
 function setRadio(i){S.radio=i;showRadio()}
-function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.3.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.3.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importSave(input){let f=input.files[0];if(!f)return;f.text().then(t=>{let v=compactSave(JSON.parse(t));if(!Number.isFinite(v.time)||!Number.isFinite(v.clock)||!Number.isInteger(v.mission)||v.mission<0||v.mission>21||v.version!==1||!Array.isArray(v.chars)||v.chars.length!==3||!v.chars.every(c=>Object.hasOwn(zones,c.zone)&&(!c.room||layouts[c.zone].some(b=>b.id===c.room))&&Array.isArray(c.owned)&&c.owned.length&&[...c.owned,...(c.car?[c.car]:[])].every(v=>Object.hasOwn(carTypes,v.type)&&Array.isArray(v.cargo))&&c.ammo&&c.businesses&&Array.isArray(c.loot)&&Number.isInteger(c.wanted)&&c.wanted>=0&&c.wanted<=5)||!people[v.active]||!Array.isArray(v.visited)||!Array.isArray(v.unlocked)||!v.stats||!v.audio||!v.cooldowns||!Array.isArray(v.logs))throw Error('Save incompatível');resetGameState(v);log('Save importado.');updateUI()}).catch(()=>toast('Arquivo de save inválido.'))}
-function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.3.3</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
+function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.3.4</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
 function settings(){modal('Áudio', ['master','music','sfx'].map((k,i)=>'<div class="item"><label>'+['Geral','Música','Efeitos'][i]+'</label><input type="range" min="0" max="1" step="0.05" value="'+S.audio[k]+'" oninput="S.audio.\''+k+'\'=Number(this.value)" data-audio="'+k+'"></div>').join('')+'<button onclick="toggleSound();settings()">'+(S.audio.enabled?'Desligar som':'Ligar som')+'</button>','settings');document.querySelectorAll('[data-audio]').forEach(el=>{el.removeAttribute('oninput');el.oninput=()=>{S.audio[el.dataset.audio]=Number(el.value)}})}
 function toggleSound(){S.audio.enabled=!S.audio.enabled;$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';unlockAudio()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function round(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function line(x,y,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}function txt(s,x,y,size=12,c='#f8edcf',align='center'){ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
@@ -800,7 +818,7 @@ function monkey(o,color='#879f88',player=false){
  }
 }
 function carDraw(o,player=false,pos=null,g=ctx){
- const [x,y]=pos||smooth(o),t=o.type,paint=o.color||'#c8d0da',edge='#111926',glass='#263a52',wide=['Van','Picape','Blindado'].includes(t),w=wide?12:t==='Hatch'?9:['Supercarro','Gran Turismo'].includes(t)?11:10,h=wide?17:t==='Hatch'?13:t==='Gran Turismo'?16:15;
+ const [x,y]=pos||smooth(o),t=carTypes[o.type]?.base||o.type,paint=o.color||'#c8d0da',edge='#111926',glass='#263a52',wide=['Van','Picape','Blindado'].includes(t),w=wide?12:t==='Hatch'?9:['Supercarro','Gran Turismo'].includes(t)?11:10,h=wide?17:t==='Hatch'?13:t==='Gran Turismo'?16:15;
  g.save();g.translate(x,y);g.rotate((player?(pos?.[2]??race?.dir??p().dir):o.dir||0)*Math.PI/2||0);
  function panel(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
  function shape(c,...a){g.fillStyle=c;g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
@@ -838,9 +856,51 @@ function carDraw(o,player=false,pos=null,g=ctx){
  if(t==='Supercarro'){for(let i of [-1,1])shape(edge,i*9,0,i*5,6,i*9,10);for(let j=0;j<3;j++)panel(-5,5+j*2,10,1,edge)}
  if(o.trim&&t!=='Muscle'){panel(-1.6,2-h,3.2,front+h-2,o.trim);panel(-1.5,front+6,3,5,o.trim)}
  if(t==='Supercarro'||o.turbo>0){panel(-w,h-5,2*w,3,edge,1);panel(1-w,h-5,2*w-2,1,o.trim||'#99b3cc')}
+ if(carTypes[o.type]?.base){
+  const gold='#ffe097',aqua='#62fff7';
+  if(t==='Hatch'){
+   panel(-5,-2,10,6,'#623763',2);for(let j=-4;j<5;j+=4)panel(j,0,2,2,'#ffda8c');
+   panel(-8,8,16,2,'#fff2e4',1)
+  }
+  if(t==='Sedã'){
+   panel(-6,-2,12,8,'#0c2034',2);panel(-5,-1,10,2,'#6085a5');
+   for(let j of [-8,8])panel(j,-10,1,21,gold);panel(-4,-14,8,2,gold)
+  }
+  if(t==='Muscle'){
+   panel(-5,-13,10,5,edge,1);panel(-4,-12,8,1,'#ff5243');
+   for(let j of [-1,1])shape('#ffdd65',j*9,-6,j*5,4,j*8,2,j*9,9);
+   panel(-11,10,22,3,edge,1)
+  }
+  if(t==='Van'){
+   panel(-9,-5,18,18,edge,2);panel(-7,-3,8,14,'#95704a',1);panel(2,-3,5,14,'#ede2be',1);
+   for(let y of [0,7])panel(-9,y,18,1.5,'#acbdcd')
+  }
+  if(t==='Picape'){
+   for(let j of [-1,1])panel(j*12-2,-13,4,8,edge,1);
+   panel(-10,-5,20,3,edge);for(let j=-8;j<9;j+=4)panel(j-1,-5,2,2,gold);
+   panel(-6,2,12,12,edge,6);panel(-3,5,6,6,'#98a8b0',3);panel(-1,7,2,2,edge)
+  }
+  if(t==='Rally'){
+   shape('#1d5bc4',-8,-2,7,3,8,8,-8,2);panel(-10,10,20,2,'#1d5bc4');
+   for(let j of [-6,-2,2,6])panel(j-1.5,-15,3,3,aqua,1)
+  }
+  if(t==='Blindado'){
+   for(let j of [-1,1]){panel(j*10-2,-9,4,21,edge,1);for(let y=-8;y<12;y+=5)panel(j*10-1,y,2,3,'#9baac0')}
+   for(let y of [0,5])shape(gold,-6,y+3,0,y,6,y+3,6,y+5,0,y+2,-6,y+5)
+  }
+  if(t==='Supercarro'){
+   for(let j of [-1,1]){shape(aqua,j*10,-10,j*6,2,j*10,10,j*8,1);panel(j*6-3,-13,6,2,aqua,1)}
+   panel(-5,-3,10,7,edge,3);panel(-3,-2,6,5,'#805cf6',2);panel(-13,10,26,3,edge,1);panel(-12,10,24,1,aqua)
+  }
+  if(t==='Gran Turismo'){
+   for(let j of [-1,1]){shape('#452551',j*9,-12,j*5,-9,j*8,6,j*10,9);panel(j*9-1,-7,2,13,gold)}
+   panel(-5,-3,10,9,'#502352',3);shape(gold,-4,0,-2,1,0,-2,2,1,4,0,3,4,-3,4);
+   panel(-12,11,24,3,edge,1);panel(-11,11,22,1,gold)
+  }
+ }
  if(o.taxi){panel(-8,-1,16,7,sun,1);for(let i=0;i<8;i++)panel(-8+i*2,i%2?1:-1,2,2,edge);panel(-4,3,8,2,edge)}
  if(player){g.strokeStyle=sun;g.lineWidth=1.5;g.beginPath();g.roundRect(-w-3,-h-2,2*w+6,2*h+4,5);g.stroke()}
- if(g===ctx&&o.hp<carTypes[t].hp*.5)circle(0,-h-3,5+Math.sin(visualTime*3),'#ddd9');g.restore()
+ if(g===ctx&&o.hp<carTypes[o.type].hp*.5)circle(0,-h-3,5+Math.sin(visualTime*3),'#ddd9');g.restore()
 }
 function paintPreview(){
  const c=p().car,el=$('paintPreview');if(!el||!c)return;
