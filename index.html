@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.5.0 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS</span></h1><small>PC • VERSÃO 1.6.0 • universo fictício arcade</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.save.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +62,29 @@ const regionCount=Object.keys(zones).length;
 const lists={ouro:['workshop','bank','shop','market','hotel','cafe','home','garage','warehouse','military','gym','dealer','race'],clan:['arms','base','yas','home','garage','dealer','military','warehouse','race','shop'],industrial:['paint','hospital','shop','market','home','military','base','workshop','race','warehouse'],oeste:['bank','arms','shop','market','military','base','garage','gym','hotel'],vice:['mega','jewel','jewel','dealer','arms','home','club','military','hotel','race','paint','garage','gym'],vn:['shop','garage','base'],va:['workshop','shop','base'],vb:['market','garage','bank'],vp:['post','market','workshop']};
 lists.clan.push('bank');lists.industrial.push('bank');for(const id of ['ouro','industrial','oeste','clan'])lists[id].push('jewel');const layouts={};for(const [id,z] of Object.entries(zones)){let bs=[];let slots=[];for(let y of [1,5,14])for(let x of [1,7,19,25])slots.push({x,y,w:4,h:3});slots.push({x:1,y:18,w:4,h:1},{x:25,y:18,w:4,h:1});(lists[id]||[]).forEach((type,i)=>{let s=slots[i];if(id==='ouro'&&i===13)s.h=2;let door={x:s.x+1,y:s.y+s.h};if(s.y===14||s.y===18)door={x:s.x+1,y:s.y-1};bs.push({...s,door,type,id:id+'-'+i,name:type==='home'?(id==='vice'?'Mansão Michael':id==='ouro'?'Casa Franklin':id==='clan'?'Casa Trevor':'Refúgio'):B[type][0]+(type==='jewel'?' '+(({ouro:'Imperial',clan:'Ônix',industrial:'Platina',oeste:'Sol'})[id]||(i===1?'Aurora':'Diamante')):'')})});layouts[id]=bs;}
 const missionDefs=[
-['Prólogo','A banana desaparecida','reach','oeste','Uma caixa na varanda de Franklin reabre o caso dos 47 salários desaparecidos.'],['Capítulo 1','Uma nova oportunidade','reach','ouro','A digital no recibo da mãe de Franklin esconde uma fraude.'],['Capítulo 1','Rodas de ouro','visit','dealer','O primeiro contato de Franklin trabalha com carros.'],['Capítulo 1','Trabalho honesto','race',1,'Mostre que você sabe dirigir.'],['Capítulo 2','Luxo e mentiras','reach','vice','Michael recebe uma mensagem inesperada de Franklin.'],['Capítulo 2','Brilho de Vice','loot',1,'Um objeto raro põe os dois no radar de um velho conhecido.'],['Capítulo 2','O intermediário','deliver',1,'Yasmonkey tem respostas e aceita mercadorias.'],['Capítulo 3','O passado volta','reach','clan','Trevor descobriu que seu antigo parceiro está vivo.'],['Capítulo 3','Reencontro','switch',2,'Os três precisam conversar antes que tudo piore.'],['Capítulo 3','Velhos inimigos','base',1,'Uma base rival guarda pistas sobre o desaparecimento.'],['Capítulo 4','Máquinas e segredos','reach','industrial','Uma denúncia revela um esquema de corrupção.'],['Capítulo 4','Investimento','business',1,'O cadastro de fornecedores pode revelar quem recebeu o pedido 32.'],['Capítulo 4','Ferro e banana','gym',1,'O armário 32 guarda um recado da antiga recepcionista.'],['Capítulo 4','Pista fria','deliver',1,'Uma encomenda de Yasmonkey traz nova informação.'],['Capítulo 5','A cidade dourada','reach','vice','O grupo se reúne em Vice City para a operação final.'],['Capítulo 5','O grande cofre','mega',1,'O Megabanco guarda os contratos originais da cooperativa.'],['Capítulo 5','À toda velocidade','race',1,'A entrevista do vencedor é a chance de confrontar Vale ao vivo.'],['Capítulo 6','O preço da verdade','reach','ouro','Bento Vale chama Franklin para uma conversa longe das câmeras.'],['Capítulo 6','A última reunião','visit','home','O grupo tem uma conversa difícil antes da decisão.'],['Capítulo 6','Sem voltar atrás','decision',1,'Escolha entre preservar a amizade e aceitar o acordo.'],['Epílogo','Uma nova era','finish',1,'Metropolis nunca mais será a mesma.']];
+["Prólogo","Procura-se uma banana","reach","oeste","Yasmonkey conseguiu um teste de motorista pra Franklin no mercado da Vila Oeste."],
+["Capítulo 1","Só aparece o pé","reach","ouro","Bento Vale quer filmar um roubo de mentirinha. O carro de cena está na oficina de Ouro Velho."],
+["Capítulo 1","O dublê do dublê","visit","dealer","Michael prometeu um campeão ao patrocinador. Vá a uma concessionária para entrar na seletiva."],
+["Capítulo 1","Carteira de campeão","race",1,"Vença uma corrida para conseguir o carro do comercial e manter o emprego."],
+["Capítulo 2","Uma tomada só","reach","vice","A joalheria de Vice vai servir de cenário. Michael estará no volante do carro de apoio."],
+["Capítulo 2","Corta, caralho!","loot",1,"O comercial virou uma armação. Enfrente os homens de Vale e recupere a réplica na joalheria."],
+["Capítulo 2","O roubo de oito milhões","deliver",1,"Vale chamou a réplica de ouro maciço no jornal. Venda um espólio ao Yasmonkey e mostre a peça a ele."],
+["Capítulo 3","O homem da câmera","reach","clan","Trevor fez a réplica para o comercial. Vá à casa dele descobrir o que a câmera registrou."],
+["Capítulo 3","Saudade é o cacete","switch",2,"Trevor perdeu sua câmera para o bando de Vale. Assuma o controle dele para ir atrás da gravação."],
+["Capítulo 3","Devolve a porra da câmera","base",1,"Os homens de Vale levaram a câmera de Trevor para a base. Recupere o material da filmagem."],
+["Capítulo 4","Sorria, você tá ferrado","reach","industrial","O cartão foi levado para a ilha de edição da Vale TV no Distrito Industrial."],
+["Capítulo 4","Oferecimento de quem?","business",1,"Use uma empresa sua para entrar na prévia dos patrocinadores e descobrir onde foi parar o material bruto."],
+["Capítulo 4","Paga pra ver","gym",1,"A editora escondeu uma cópia do ensaio no armário 32. Treine na academia para usar o vestiário."],
+["Capítulo 4","Dia de perna","deliver",1,"Venda um espólio ao Yasmonkey. Em troca da comissão, ele vai passar a fita da editora."],
+["Capítulo 5","Ouro de verdade","reach","vice","Vale escondeu o troféu verdadeiro no Megabanco e pediu o seguro. O trio decide buscar a prova em Vice."],
+["Capítulo 5","O segundo primeiro roubo","mega",1,"Recupere a Banana de Ouro no Megabanco. As bolsas do cofre são o pagamento pelo risco."],
+["Capítulo 5","Sem intervalo","race",1,"Vença o Grande Prêmio de Vice para mostrar os dois troféus na transmissão ao vivo da concorrência."],
+["Capítulo 6","A proposta indecente","reach","ouro","O país viu os dois troféus. Vale oferece dinheiro a Franklin para culpar os parceiros. Volte a Ouro Velho."],
+["Capítulo 6","Três pratos","visit","home","Franklin conta sobre a oferta. Os três voltam pra casa para decidir o que fazer com a fita."],
+["Capítulo 6","Dez mil ou três idiotas","decision",1,"Franklin decide entre exibir o ensaio completo e vender a fita pra Vale em troca de dinheiro e fama."],
+["Epílogo","Mais uma tomada","finish",1,"Seis meses depois, chegou a hora de ver o que sobrou da equipe."]
+];
+
 const trophies=[['Primeira banana','Ganhe M$ 1.000','earned',1000],['Bananas milionárias','Ganhe M$ 100.000','earned',100000],['Primeiro capítulo','Conclua 4 missões','missions',4],['O reencontro','Conclua 10 missões','missions',10],['A cidade dourada','Conclua 16 missões','missions',16],['Três macacos, um império','Conclua a história','missions',21],['Até o fim','Final bom','good',1],['O preço da traição','Final ruim','bad',1],['Demônio de Ouro Velho','Elimine 500 NPCs arcade','kos',500],['Inimigo público nº 1','300 segundos com 5 estrelas','five',300],['Macaco contra o exército','Derrube 10 helicópteros arcade','helis',10],['Primeira vitória','Vença uma corrida','race',1],['Rei do asfalto','Vença os quatro circuitos','raceUnique',4],['Velocista','Vença 10 corridas','race',10],['Sem perder o ritmo','Termine uma corrida','raceDone',1],['Colecionador','Compre 3 carros','cars',3],['Garagem de luxo','Compre um supercarro','super',1],['Tanque de rua','Compre um blindado','armor',1],['Nova pintura','Pinte seu carro','paint',1],['Máquina perfeita','Melhore 5 vezes um carro','tune',5],['Mecânico de confiança','Repare um carro','repair',1],['Empresário','Compre uma empresa','business',1],['Magnata macaquino','Compre 10 empresas','business',10],['Investidor','Melhore 5 empresas','bizUpgrade',5],['Renda passiva','Colete M$ 1.000 em empresas','passive',1000],['Explorador','Visite 5 regiões','visited',5],['Metropolis inteira','Visite '+regionCount+' regiões','visited',regionCount],['Brilho de Vice','Colete 5 mercadorias','loot',5],['O grande prêmio','Abra o megacofre','mega',1],['Cofre mestre','Abra 10 cofres','vault',10],['Informante','Entregue uma encomenda','deliver',1],['Amigo do Yasmonkey','Entregue 15 encomendas','deliver',15],['Gorila de academia','Alcance 100 de força','force',100],['Atleta','Treine 20 vezes','gym',20],['Macaco de balada','Trevor dança 60 segundos','dance',60],['A banana lendária','Encontre a arma lendária','legend',1],['Território rival','Conclua 5 bases','base',5],['De volta ao lar','Descanse em casa','rest',1],['Noticiário','Assista à TV','tv',1],['Grand Theft Banana','Conquiste os outros 39','platinum',39]];
 function newCar(type,owner=-1,color='#b9bcb0'){return {id:Math.random().toString(36).slice(2),type,owner,color,hp:carTypes[type].hp,engine:0,armor:0,turbo:0,cargo:[]}}
 function fresh(){return {version:1,active:1,clock:480,time:0,chars:people.map((p,i)=>({cash:p.cash,hp:100,force:p.force,agility:p.agility,endurance:0,zone:p.home,x:14,y:12,room:null,car:null,owned:[newCar(p.car,i,p.color)],ammo:{Pistola:60},gun:'Pistola',hand:null,kits:2,grenades:0,loot:[],wanted:0,gang:0,lastSeen:0,reputation:0,businesses:{}})),visited:['ouro'],mission:0,missionActive:false,missionBase:0,ending:null,stats:{},unlocked:[],cooldowns:{},event:null,eventAt:150,logs:['Bem-vindo a Metropolis!'],audio:{enabled:true,master:.55,music:.3,sfx:.7},radio:0}}
@@ -557,9 +579,9 @@ function crewTick(){
  if(!ally||ally.who!==who){
  const spot=crewPath(null);if(!spot)return;
  ally={...spot,who,kind:'contact',hp:100,next:S.time+.65,walk:0};
- if(roomType()==='jewel')sayPair('Reconhece aquela etiqueta?','É a mesma da caixa!');
- else if(megaBank())sayPair('Os contratos estão aqui.','Eu quero ver as assinaturas.');
- else if(!p().room&&!S.crewIntro){sayPair(['Eu vou junto.','Tô contigo.','Dessa vez eu vou também!'][who],['Vamos tirar isso a limpo.','Bora buscar o livro.','Hoje a gente descobre a verdade.'][[5,9,15].indexOf(S.mission)]);S.crewIntro=true}
+ if(roomType()==='jewel')sayPair('Isso aqui tá estranho…','Cadê a equipe de filmagem?');
+ else if(megaBank())sayPair('Doze quilos de ouro, hein?','Devia ter trazido um carrinho.');
+ else if(!p().room&&!S.crewIntro){sayPair(['Eu vou junto.','Tô contigo.','Dessa vez eu vou também!'][who],['Era só um comercial, porra.','Bora buscar a câmera.','Hoje a gente leva a de ouro.'][[5,9,15].indexOf(S.mission)]);S.crewIntro=true}
  }
  if(S.time>=ally.walk){
  ally.walk=S.time+.13;
@@ -569,12 +591,12 @@ function crewTick(){
  const foes=crewEnemies();
  if(foes.length&&!ally.fighting){
  ally.fighting=true;
- if(roomSession.rivals)sayPair('O pessoal do Vale chegou!','Logo hoje que eu vim sem recibo…');
- else if(roomSession.base)sayPair('Ei! Aquele livro é nosso!','Depois você explica a eles!');
+ if(roomSession.rivals)sayPair('O pessoal do Vale chegou!','Corta, caralho!');
+ else if(roomSession.base)sayPair('Ali! A câmera do ensaio!','Primeiro a gente sai vivo!');
  else sayPair('Tem companhia!','Ainda bem que você veio.')
  }else if(!foes.length&&ally.fighting){
  ally.fighting=false;
- if(roomSession.rivals)sayPair('Cadê a etiqueta?','Na vitrine. Vou pegar.');
+ if(roomSession.rivals)sayPair('Cadê a banana falsa?','Na vitrine. Vou pegar.');
  else sayPair('Tudo certo aí?','Tô inteiro. Vamos lá.')
  }
  if(S.time<ally.next||!foes.length)return;
@@ -1044,7 +1066,7 @@ function rob(){
  if(!['shop','market','cafe','hotel','club','post','bank','mega','jewel'].includes(b.type)){log('Nenhum desafio disponível aqui.');toast('Este estabelecimento não tem desafio de caixa.');return}
  if(S.missionActive&&S.mission===5&&b.type==='jewel'&&galleryFight())return;
  if(b.type==='mega'&&!roomSession.intro){
- roomSession.intro=true;cutscene('Megabanco • A estrela de ouro',[[S.active,'Quinze mil bananas. E só três rodadas.'],[partnerId()??(S.active+1)%3,'Sequência, memória e reflexos.'],[S.active,'Agora você me conta?!']],()=>vault(b));return}
+ roomSession.intro=true;cutscene('Megabanco • O grande cofre',[[S.active,'Quinze mil bananas. E só três rodadas.'],[partnerId()??(S.active+1)%3,'Sequência, memória e reflexos.'],[S.active,'Agora você me conta?!']],()=>vault(b));return}
  vault(b)
 }
 function atm(){let b=roomBuilding();if(!b||!['bank','mega'].includes(b.type))return;let k=b.id+'atm';if((S.cooldowns[k]||0)>S.time){log('ATM recarregando.');return}S.cooldowns[k]=S.time+60;addLoot(['Envelope do ATM',300]);crime();robberyReport(b,true);save(true)}
@@ -1116,7 +1138,8 @@ function bulletinList(){
  const items=(S.bulletins?.latest||[]).filter(i=>newsDesk[i]);
  return crimeArchive()+(items.length?'<div style="text-align:left;margin-top:14px">'+items.map((id,i)=>'<div style="border-top:1px solid #547384;padding:12px 0"><small style="color:#ffcc61">'+(i?'EDIÇÃO ANTERIOR':'PLANTÃO • SÓ EM METROPOLIS')+'</small><h3 style="margin:5px 0">'+esc(newsDesk[id][0])+'</h3><p>'+esc(newsDesk[id][1])+'</p></div>').join('')+'</div>':'')
 }
-function tv(){let ch=S.ending?6:storyChapter(),news=['Antigo mistério permanece sem solução.','Concessionária de Ouro Velho é investigada.','Vice City anuncia prejuízos em joalherias.','Rumores sobre antigos parceiros agitam a cidade.','Escândalo de corrupção abala Metropolis.','Megabanco anuncia novas medidas fictícias de segurança.',S.ending==='bad'?'Um novo magnata domina a cidade, mas seus antigos amigos sumiram.':S.ending==='good'?'Três empresários anunciam uma nova era em Metropolis.':'A cidade aguarda os próximos acontecimentos.'];stat('tv');modal('📺 Macaco News','<div class="scene"><canvas id="newsStill" width="512" height="256" style="aspect-ratio:2;width:100%;max-width:512px;margin:0 auto 15px;border:5px solid #0c1222"></canvas><p>'+esc(news[ch])+'</p>'+bulletinList()+'<small>Intervalo: compre bananas, porque maçãs são uma conspiração.</small></div>','tv');let g=$('newsStill').getContext('2d');g.save();g.scale(2,2);newsFrame(g);g.restore()}
+function tv(){let ch=S.ending?6:storyChapter(),news=['Supermercado abre teste para motoristas. Padaria fecha para reforma.','Vale TV procura piloto para comercial da Banana de Ouro.',S.mission<6?'Filmagem em Vice promete uma perseguição em plena luz do dia.':'Vale TV avalia em oito milhões o troféu levado da joalheria.','Cinegrafista vira suspeito no caso da Banana de Ouro.','Vale TV transforma o assalto em série e já vende os intervalos.',S.mission<16?'Grande Prêmio de Vice terá transmissão ao vivo na TV Litoral.':'Megabanco confirma que um troféu desapareceu do cofre de Vice.',S.ending==='bad'?'Franklin estreia na Vale TV. Os antigos parceiros recusaram o convite.':S.ending==='good'?'Fita revela fraude de Vale. Editora assume o horário nobre.':'Duas bananas no pódio! TV Litoral promete esclarecer o caso às onze.'];
+stat('tv');modal('📺 Macaco News','<div class="scene"><canvas id="newsStill" width="512" height="256" style="aspect-ratio:2;width:100%;max-width:512px;margin:0 auto 15px;border:5px solid #0c1222"></canvas><p>'+esc(news[ch])+'</p>'+bulletinList()+'<small>Intervalo: compre bananas, porque maçãs são uma conspiração.</small></div>','tv');let g=$('newsStill').getContext('2d');g.save();g.scale(2,2);newsFrame(g);g.restore()}
 function rest(){p().hp=maxHP();recover(p());p().wanted=p().gang=0;resetSearch(p());p().pendingPolice=null;reportAt=reportCount=0;enemies=[];if(roomType()==='home')stat('rest');log('Descansou. Vida recuperada.');closeModal()}
 function home(){modal(roomBuilding().name,buttons(item('Televisão','Notícias acompanham a história','Assistir','tv()')+item('Cama','Recupera vida e encerra perseguição','Descansar','rest()')),'home')}
 let dancerIndex=-1;function dance(){dancerIndex=S.active;danceUntil=S.time+60;closeModal();log('Dançando! Fique parado por 60s.');sound('phone')}
@@ -1159,13 +1182,13 @@ function raceMove(dx,dy){let r=race;if(!r||r.done)return;let x=r.x+dx,y=r.y+dy,t
 function finishRace(){if(!race)return;let r=race,elapsed=S.time-r.start,place=1+r.cpu.filter(c=>c.finished).length,win=place===1;stat('raceDone');if(win){earn(circuits[r.index].prize,'Vitória!');stat('race');missionCheck('podium',r.index);S.raceWins=S.raceWins||[];if(!S.raceWins.includes(r.index))S.raceWins.push(r.index);checkTrophies()}race=null;save(true);modal(win?'🏁 Primeiro lugar!':'🏁 Corrida concluída','<p>Tempo: '+elapsed.toFixed(1)+'s • '+place+'º lugar de 4.</p><p>'+(win?'Prêmio: '+fmt(circuits[r.index].prize):'Tente melhorar seu tempo.')+'</p>','result');}
 function trained(){return ['force','agility','endurance'].every(k=>p()[k]>=100)}
 function missionGoal(m){
- if(m===missionDefs[7]&&S.meetingStory)return 'Entre na Casa Trevor no Distrito Clandestino.';
+ if(m===missionDefs[7]&&(S.meetingStory||S.invite===7))return 'Entre na Casa Trevor no Distrito Clandestino.';
  if(m===missionDefs[16])return 'Vença o Grande Prêmio de Vice City, o quarto circuito.';
- if(m[2]==='business'&&Object.keys(p().businesses).length)return 'Visite uma empresa sua para consultar o cadastro.';
+ if(m[2]==='business'&&Object.keys(p().businesses).length)return 'Visite uma empresa sua para abrir a prévia da Vale TV.';
  if(m[2]==='gym'&&trained())return 'Volte à academia para conferir o armário.';
  if(m[2]==='deliver'&&!p().loot.length&&p().owned.some(c=>c.cargo.length))return 'Retire um espólio do porta-malas com T e venda ao Yasmonkey.';
  if(m[2]==='deliver')return 'Venda um espólio da mochila ao Yasmonkey no Distrito Clandestino.';
- switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return m[3]==='home'?'Entre em uma casa pelo marcador 4.':'Entre na concessionária de Ouro Velho, Vice ou Distrito Clandestino.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Conclua o minigame de uma joalheria com a tecla 3.';case 'base':return 'Conclua o desafio de uma base rival com prêmio disponível.';case 'business':return 'Compre uma empresa ou visite uma que já é sua.';case 'gym':return 'Treine na academia.';case 'mega':return 'Conclua o desafio do Megabanco em Vice City.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
+ switch(m[2]){case 'reach':return 'Vá até '+zones[m[3]].name+'.';case 'visit':return m[3]==='home'?'Entre em uma casa pelo marcador 4.':'Entre na concessionária de Ouro Velho, Vice ou Distrito Clandestino.';case 'switch':return 'Troque para '+people[m[3]].name+' (TAB).';case 'race':return 'Vença uma corrida.';case 'loot':return 'Na joalheria, aperte 3, vença os rivais e aperte 3 de novo para pegar a réplica.';case 'base':return 'Recupere a câmera numa base rival com prêmio disponível.';case 'business':return 'Compre uma empresa para abrir a prévia da Vale TV.';case 'gym':return 'Treine na academia para acessar o armário 32.';case 'mega':return 'Recupere o troféu no cofre do Megabanco de Vice City.';case 'decision':return 'Escolha o final.';case 'finish':return 'Assista ao epílogo.'}}
 let film=null;
 const cast=[...people,{name:'Yasmonkey',color:'#f7b856'},{name:'Bento Vale',color:'#e895a8'}];
 function filmFrame(g,f,t){
@@ -1183,7 +1206,7 @@ function filmFrame(g,f,t){
  for(let i=0;i<9;i++)dot(i*125-60,214,139,i%2?'#39605a':'#57805e',69+i%3*12);
  rect(-40,194,900,150,'#7e9847');
  for(let i=0;i<15;i++)path('#c6b95a',6,400,193,i*92-250,330);
- if(set==='farm'){rect(270,107,243,96,'#9c493c');path('#582f34',16,250,112,392,58,533,112);rect(351,132,78,72,dark);rect(365,142,50,55,'#553634');label('COOPERATIVA',390,121,16,gold)}
+ if(set==='farm'){rect(270,107,243,96,'#9c493c');path('#582f34',16,250,112,392,58,533,112);rect(351,132,78,72,dark);rect(365,142,50,55,'#553634');label('MERCADO',390,121,16,gold)}
  }else{
  for(let j=0;j<20;j++){
  let x=j*48-56,y=62+(j*61+f.index*13)%115;rect(x,y,46,210,j%2?'#233656':'#34416a');
@@ -1241,31 +1264,45 @@ function filmFrame(g,f,t){
  const ids=[...new Set(f.lines.map(l=>l[0]))],other=f.lines[f.i-1]?.[0]!==who&&f.i?f.lines[f.i-1][0]:ids.find(n=>n!==who),left=who===ids[0];
  if(other!=null)actor(other,left?655:145,left?-1:1,false);
  actor(who,left?172:628,left?1:-1,true);
- const cutaway=({0:4,1:0,2:2,4:0,5:1,6:1,9:0,10:1,11:2,12:2,13:0,14:0,15:0,16:0,17:1,19:3,20:0})[f.index];
+ const cutaway=({0:4,1:3,2:3,4:2,5:4,6:1,9:3,10:2,11:2,12:1,13:1,14:3,15:3,16:4,17:2,19:0,20:0})[f.index];
  if(f.i===cutaway&&f.info===episode(f.index)){
- g.save();rect(0,29,800,258,'#050d1b55');g.translate(400,156+50*Math.exp(-t*6));g.rotate(-.07+.04*drift);let zoom=.82+.2*(1-Math.exp(-3*t));g.scale(zoom,zoom);
- if([13,14].includes(f.index)){
+ g.save();rect(0,29,800,257,'#050d1b61');g.translate(400,154+35*Math.exp(-t*6));g.rotate(-.06+.07*drift);
+ function trophy(x,y,k,real){
+ g.save();g.translate(x,y);g.scale(k,k);
+ rect(-55,62,110,21,dark);rect(-43,49,86,16,'#7b5038');rect(-31,66,62,12,gold);
+ g.beginPath();const peel=g;
+ peel.moveTo(-75,-29);peel.bezierCurveTo(-9,6,45,-14,45,-71);peel.lineTo(60,-77);peel.bezierCurveTo(105,25,-8,93,-78,-20);peel.closePath();
+ g.lineWidth=6;g.strokeStyle=dark;g.stroke();g.fillStyle=real?'#ffb21e':'#f4eb53';g.fill();
+ path('#fff3ad',6,-52,-12,-15,5,15,0,39,-18,50,-43);
+ path('#714337',9,53,-72,48,-85);path(dark,7,-72,-24,-79,-30);
+ if(!real){path('#af991e',2,5,11,10,34);dot(7,23,6,'#636466');path('white',2,4,23,10,23)}
+ else{let a=10+5*Math.sin(5*t);path('white',4,42-a,-18,42+a,-18);path('white',4,42,-18-a,42,-18+a)}
+ g.restore()
+ }
+ if([0,1,5,6,15,16].includes(f.index)){
+ if(f.index===16){trophy(-81,0,.92,false);trophy(81,0,.92,true)}
+ else trophy(0,0,1.2,f.index===15||f.index===1);
+ if(f.index===0){dot(6,18,19,dark);dot(6,18,15,'#e5a464');dot(0,15,3,dark);dot(11,15,3,dark);path(dark,3,1,25,11,25)}
+ }else if([13,14,19].includes(f.index)){
  rect(-146,-80,300,173,'#0005');rect(-150,-86,300,172,dark);rect(-138,-75,276,113,'#ffe7b6');rect(-138,-40,276,25,'#ea7955');
- label('B   /   ARMÁRIO 32',0,-50,17,dark);rect(-110,-27,220,54,'#3c3945');
- for(let x of [-71,71]){dot(x,0,23,'#dddac9');dot(x,0,15,dark);for(let i=0;i<6;i++){let a=t*2+i*Math.PI/3;dot(x+15*Math.cos(a),15*Math.sin(a),3,paper)}}
+ label('VALE TV   /   ENSAIO',0,-50,17,dark);rect(-110,-27,220,54,'#3c3945');
+ for(let x of [-71,71]){dot(x,0,23,'#dddac9');dot(x,0,15,dark);for(let i=0;i<6;i++){let a=t*2+i*Math.PI/3;dot(x+15*Math.cos(a),15*Math.sin(a),3,'#fff')}}
  for(let i=0;i<23;i++){let h=6+18*Math.abs(Math.sin(t*6+i*12));rect(-79+i*7,61-h/2,4,h,mint)}
- }else if([0,5,9].includes(f.index)){
- rect(-122,-69,256,156,'#181728');rect(-123,-72,246,144,f.index===9?'#255087':'#a56439');
- for(let i=0;i<4;i++)rect(-118,-67+i*34,236,29,f.index===9?'#345f94':'#bd7e4c');
- rect(-102,-80,16,160,'#442e2c');rect(84,-80,16,160,'#442e2c');rect(-72,-37,144,76,'#fff0c4');label('VILA OESTE',0,-14,14,dark);label(clue,0,18,22,'#9c3534');
- }else if([17,12].includes(f.index)){
- dot(0,2,88,dark);dot(0,2,75,'#294157');dot(0,2,60,'#17283f');label(clue,0,10,22,gold);dot(0,-37,8,Math.sin(t*6)>0?rose:'#973447')
+ }else if([9,10].includes(f.index)){
+ rect(-110,-49,211,125,dark);rect(-91,-67,83,24,dark);rect(-99,-35,189,98,'#364661');dot(27,12,57,dark);dot(27,12,48,'#7691aa');dot(27,12,40,'#122841');dot(17,1,13,mint);dot(-76,-13,7,rose);label('T.P.',-66,45,16,gold)
+ }else if(f.index===20){
+ for(let x of [-80,0,80]){dot(x,16,32,dark);dot(x,16,27,'#fff8da');dot(x,16,20,'#e8c889')}
+ if(S.ending==='bad'){rect(-118,-24,156,80,'#172039');label('RESERVADO',-40,20,16,rose)}
+ else{path('#bbd4e4',10,-36,-42,25,-42,25,-33);dot(-38,-42,18,dark);dot(-38,-42,11,gold)}
  }else{
- rect(-116,-94,254,211,'#1117');rect(-126,-105,252,211,'#fff0c5');label('COOPERATIVA   •   VILA OESTE',0,-76,13,dark);
- rect(-109,-65,218,2,dark);label(clue,0,-36,21,'#a03d38');
- for(let i=0;i<5;i++){rect(-100,-18+i*13,121+i%2*53,3,'#a89b80');rect(83,-19+i*13,14,5,'#948268')}
- path('#324780',3,-90,79,-65,50,-72,81,-46,58,-49,76,-15,69,-63,85);
- g.rotate(-.14);g.strokeStyle='#b54140';g.lineWidth=3;g.strokeRect(8,62,93,29);label(f.index===20&&S.ending==='good'?'PAGO':'VIA 02',55,83,16,'#b54140')
+ rect(-141,-82,282,164,dark);rect(-134,-75,268,150,'#253d61');rect(-134,-75,268,30,rose);
+ label('VALE TV   •   EXCLUSIVO',0,-54,15,dark);label(clue,0,9,23,gold);dot(-102,48,6,Math.sin(t*5)>0?rose:dark);label('METROPOLIS',0,53,13,mint)
  }
  g.restore()
  }
+
  rect(0,286,800,34,'#07121ef2');label(clue,400,309,16,gold);
- rect(0,0,800,29,'#081727e8');label(place.toUpperCase(),147,20,15,mint);label(f.index===0&&f.i>=3?'Hoje • 05h40':stamp,655,20,15,'#fff0db');
+ rect(0,0,800,29,'#081727e8');label(place.toUpperCase(),147,20,15,mint);label(stamp,655,20,15,'#fff0db');
  g.restore()
 }
 function cutscene(title,lines,done,info,index=S.mission){
@@ -1285,32 +1322,33 @@ function chapterList(){
  modal('Cenas da campanha',buttons(screenplay.slice(0,Math.min(S.mission,21)).map((_,i)=>item((i+1)+' • '+episode(i)[1],episode(i)[0],'Assistir','closeModal();watchEpisode('+i+',chapterList)')).join('')),'chapters')
 }
 const meetings=[
- [3,1,'ouro','cafe','Chegou uma caixa com o nome da sua mãe. Quero te mostrar o recibo.'],
- [3,1,'oeste','market','Achei uma coisa estranha na lista de pagamentos. Vem olhar.'],
- [3,1,'ouro','workshop','Descobri quem paga as parcelas do caminhão.'],
- [0,1,'ouro','dealer','Preciso de um piloto. E você ainda quer uma explicação, né?'],
- [0,1,'ouro','race','A tinta saiu na corrida. Vem ver a foto da porta.'],
- [0,1,'vice','jewel','Encontrei a etiqueta que faltava. Vem antes que fechem a galeria.'],
- [0,1,'vice','home','Tem outra etiqueta por baixo da primeira. Vem cá.'],
- [3,1,'clan','yas','O Trevor tá ligando sem parar. Preciso que você escute isso.'],
- [0,1,'clan','home','Ele chegou. Não quero encarar essa conversa sozinho.'],
- [2,1,'clan','garage','Lembrei onde ficou o livro de despesas da cooperativa.'],
- [1,2,'clan','base','Tem um turno inteiro que só existe no papel.'],
- [1,2,'industrial','warehouse','Dá uma olhada nesse aviso dos fornecedores comigo.'],
- [2,1,'industrial','workshop','Adivinha onde entregaram o pedido 32. Traz um tênis.'],
- [1,2,'ouro','gym','Achei uma fita no armário. Preciso de alguém que ainda tenha um toca-fitas.'],
- [3,2,'clan','yas','Consegui recuperar a gravação. Você vai reconhecer a voz.'],
- [0,1,'vice','mega','Os contratos originais estão aqui. Chegou a hora de ler o verso.'],
- [1,0,'vice','race','O Vale vai entregar o troféu pessoalmente. Temos uma chance de falar ao vivo.'],
- [4,1,'vice','hotel','Preciso de cinco minutos. Garanto que vai valer a viagem.'],
- [2,0,'ouro','market','A gente precisa sentar e conversar antes que alguém assine qualquer coisa.'],
- [0,2,'ouro','home','O telefone tá tocando. Antes de atender, escuta o que tenho pra dizer.'],
- [2,1,'oeste','market','Conseguimos juntar as mesas. Tá faltando você.']
+[3,1,"ouro","cafe","Tem um bico de motorista. O último candidato ficou preso na roupa."],
+[3,1,"oeste","market","O diretor pediu pra repetir o teste. O carrinho de compras entrou na padaria."],
+[3,1,"ouro","workshop","O carro da filmagem chegou. Veio com um cara de terno dormindo dentro."],
+[0,1,"ouro","dealer","A locadora quer ver um troféu. Aquele de boliche não colou."],
+[0,1,"ouro","race","Liberaram o carro. Agora o Vale quer gravar em Vice com a rua aberta."],
+[0,1,"vice","jewel","A equipe sumiu. Tem três caras de vermelho esperando lá dentro."],
+[0,1,"vice","home","Liga a TV. A gente acabou de ficar oito milhões mais rico e eu continuo sem um puto."],
+[3,1,"clan","yas","Descobri quem fez a banana falsa. Ele tá berrando no meu telefone."],
+[0,1,"clan","home","A turma se reuniu. Já tiraram as coisas quebráveis da sala."],
+[2,1,"clan","garage","Achei a van dos caras. Tá estacionada na base da gangue."],
+[1,2,"clan","base","A câmera voltou vazia. Mas esqueceram de desligar o monitor."],
+[1,2,"industrial","warehouse","Os patrocinadores têm acesso aos bastidores. Tem um anúncio gigante na porta."],
+[2,1,"industrial","workshop","Tem um recado escondido no vídeo dos patrocinadores. Traz roupa de treino."],
+[1,2,"ouro","gym","A fita tá na mão. Espero que o Yasmonkey ainda tenha aquele trambolho pra assistir isso."],
+[3,2,"clan","yas","Botei a fita pra rodar. O Vale esqueceu que tava com o microfone ligado."],
+[0,1,"vice","mega","Chegamos ao Megabanco. Dessa vez ninguém vai gritar “corta”."],
+[1,0,"vice","race","O campeão do GP tem um minuto ao vivo. A emissora que transmite é a rival do Vale."],
+[4,4,"vice","hotel","O pódio virou um circo. Quero conversar antes de a fita ir ao ar."],
+[2,0,"ouro","market","Comprei comida. A gente precisa conversar em casa, sem câmera por perto."],
+[0,2,"ouro","home","A TV Litoral tá na outra linha. Daqui a um minuto alguém vai contar essa história."],
+[2,1,"oeste","market","A senhora do carrinho topou voltar. Dessa vez ela trouxe capacete."]
 ];
+
 function rendezvous(){
  if(S.missionActive||S.invite!==S.mission||!meetings[S.mission])return null;
  const solo=S.ending==='bad'&&S.mission===20;
- const [first,alt,zone,type,line]=solo?[3,3,'ouro','home','Deixaram uma encomenda na varanda. Vim entregar pessoalmente.']:meetings[S.mission];
+ const [first,alt,zone,type,line]=solo?[3,3,'ouro','home','Tenho um recado dos dois. Passo aí antes do seu programa.']:meetings[S.mission];
  const who=first===S.active?alt:first;
  const building=layouts[zone].find(b=>b.type===type);
  return {who,zone,line,building,name:cast[who].name,x:building.door.x+2,y:building.door.y}
@@ -1337,6 +1375,7 @@ function meetContact(){
  if(S.mission!==idx||S.invite!==idx||S.missionActive)return;
  delete S.invite;S.partnerId=c.who;S.meetingStory=true;S.missionActive=true;S.missionBase=metric(m[2]);
  log('Missão iniciada • '+episode(idx)[1]);
+ if((idx===6||idx===13)&&!p().loot.length&&!p().owned.some(c=>c.cargo.length))addLoot([idx===6?'Estojo da réplica':'Estojo de fita vintage',60]);
  if(m[2]==='decision')decision(false);else if(m[2]==='finish')completeMission();else missionCheck();
  save(true);updateUI()
  });
@@ -1360,123 +1399,39 @@ function contactStyle(j){
  if(j>=3){rect(-9,-10,18,2,ink);for(const x of [-5,5])round(x-4,-10,8,5,2,ink)}
 }
 
-function showMissions(){if(!S.missionActive&&S.mission<21){missionCall();return}if(race||switching||film||S.special||cab||puzzle)return;if(S.mission>=21){modal('Campanha concluída','<p>Final: '+(S.ending==='good'?'Irmãos até o fim':'Um império solitário')+'</p><p>Modo livre disponível. Você pode rever a decisão final e obter o outro troféu sem alterar o save principal.</p><button onclick="decision(true)">Repetir decisão final</button> <button onclick="chapterList()">Rever capítulos</button>','missions');return}let m=missionDefs[S.mission],e=episode(S.mission);modal(m[0]+' • '+e[1],'<p style="color:#81e6c7">'+e[0]+' • '+e[2]+'</p><p>'+esc(m[4])+'</p><p><b>Objetivo:</b> '+esc(missionGoal(m))+'</p><p>Missão '+(S.mission+1)+'/21 • '+(S.missionActive?'Em andamento':'Disponível')+'</p><button class="primary" onclick="startMission()">'+(S.missionActive?'Retomar':'Iniciar missão')+'</button>'+(S.missionActive?' <button onclick="closeModal();watchEpisode(S.mission)">Rever cena</button>':'')+(S.mission?' <button onclick="chapterList()">Rever capítulos</button>':''),'missions')}
+function showMissions(){if(!S.missionActive&&S.mission<21){missionCall();return}if(race||switching||film||S.special||cab||puzzle)return;if(S.mission>=21){modal('Campanha concluída','<p>Final: '+(S.ending==='good'?'Sem cortes':'Horário nobre')+'</p><p>Modo livre disponível. Você pode rever a decisão final e obter o outro troféu sem alterar o save principal.</p><button onclick="decision(true)">Repetir decisão final</button> <button onclick="chapterList()">Rever capítulos</button>','missions');return}let m=missionDefs[S.mission],e=episode(S.mission);modal(m[0]+' • '+e[1],'<p style="color:#81e6c7">'+e[0]+' • '+e[2]+'</p><p>'+esc(m[4])+'</p><p><b>Objetivo:</b> '+esc(missionGoal(m))+'</p><p>Missão '+(S.mission+1)+'/21 • '+(S.missionActive?'Em andamento':'Disponível')+'</p><button class="primary" onclick="startMission()">'+(S.missionActive?'Retomar':'Iniciar missão')+'</button>'+(S.missionActive?' <button onclick="closeModal();watchEpisode(S.mission)">Rever cena</button>':'')+(S.mission?' <button onclick="chapterList()">Rever capítulos</button>':''),'missions')}
 const screenplay=[
-['Vila Oeste','O último carregamento','Há nove anos','farm','CAIXA 09',
- [2,'Michael, o caminhão voltou vazio. Cadê o pagamento do pessoal?'],
- [0,'O fiscal mandou eu assinar aqui. Disse que o dinheiro cai amanhã.'],
- [2,'Você leu o verso? Michael? Ei, volta aqui!'],
- [1,'Eu tinha doze anos. Lembro da minha mãe na varanda, de uniforme, esperando aquele caminhão.'],
- [1,'Hoje chegou uma caixa na porta dela. Uma banana fresca, um recibo velho e a chave do galpão de Vila Oeste.']],
-['Vila Oeste','A lista da varanda','Hoje • 06h15','farm','47 NOMES',
- [1,'Quarenta e sete nomes. Minha mãe é a número 32. Tem uma digital do lado.'],
- [3,'Sua mãe assinava o nome inteiro. Até no fiado da padaria.'],
- [1,'Foi você que mandou a caixa, Yas?'],
- [3,'Só fiz a entrega. A última pessoa que pagou pelo frete deixou um endereço em Ouro Velho.']],
-['Ouro Velho','Quilometragem zero','Oficina da avenida','garage','PLACA 09',
- [1,'Nove anos atrás, o caminhão da cooperativa sumiu. Hoje tá anunciado como seminovo.'],
- [3,'No anúncio diz “único dono”. Na ficha tem três.'],
- [1,'Um deles é o Michael. Todo mundo lá em casa acha que ele morreu.'],
- [3,'Então vai na concessionária e descobre quem tá pagando as parcelas.']],
-['Ouro Velho','O piloto reserva','Antes da largada','race','GRID 09',
- [0,'Para de olhar pra mim desse jeito. Vim buscar o caminhão e você tá sentado no meu capô.'],
- [1,'Minha mãe esperou nove anos por uma explicação. Posso esperar mais cinco minutos.'],
- [0,'O patrocinador leva o vencedor pra uma foto com o caminhão. Quero ver o que pintaram por cima da porta.'],
- [1,'Você fica pra foto. Eu dirijo. E depois você me conta tudo.']],
-['Estrada Leste','A tinta descascada','Fim de tarde','road','LOTE 09',
- [1,'Na volta de apresentação a tinta soltou. Olha o que apareceu embaixo do número.'],
- [0,'É o selo da cooperativa. O fiscal disse que o caminhão tinha virado sucata.'],
- [1,'O endereço aqui é de uma joalheria em Vice.'],
- [0,'Franklin, tem uma pessoa que não pode saber que você me encontrou.'],
- [1,'Se for o Trevor, ele já mandou seis áudios.']],
-['Vice City','A etiqueta','Galeria das joalherias','neon','LOTE 09',
- [0,'Quando a cooperativa fechou, eu guardei uma etiqueta de cada lote. Faltou a nove.'],
- [1,'As caixas de joias também têm esse número. Por que uma joalheria tá na folha de pagamento da minha mãe?'],
- [0,'A resposta deve estar no registro que acompanha a mercadoria.'],
- [1,'Então eu vou levar uma amostra. Não some de novo.']],
-['Vice City','Uma segunda via','Depois do jornal','neon','VIA 02',
- [1,'Passei a noite olhando pra essa etiqueta. Agora descobri que ela descola.'],
- [0,'Tem outra por baixo?'],
- [1,'Um recibo. Assinado por você. Ontem.'],
- [3,'Traz a mercadoria pro Distrito Clandestino. Tenho um livro de entregas e uma lupa que já resolveu dois divórcios.']],
-['Distrito Clandestino','Chamada perdida','Fundos do Yasmonkey','yard','CHAMADA 07',
- [3,'A assinatura é impressa. Toda cópia tem a mesma mancha no M.'],
- [2,'O M é do Michael? Eu carreguei o caixão desse sujeito!'],
- [1,'Trevor, antes de você desligar, preciso que veja uma coisa.'],
- [2,'Tô no Clandestino. Se ele estiver aí, traz ele junto.']],
-['Distrito Clandestino','Nove anos','Chamada em grupo','yard','09 ANOS',
- [2,'Eu levava uma banana pro teu túmulo todo domingo. Sabe quanto custa fruta fora de época?'],
- [0,'Eu vi uma vez. Tava do outro lado da rua.'],
- [2,'Você me viu lá e foi embora?'],
- [0,'Foi a coisa mais covarde que eu fiz. E olha que a lista é comprida.'],
- [1,'Trevor, agora é com você. Por onde começamos?']],
-['Distrito Clandestino','O livro azul','Pátio de carga','yard','LIVRO AZUL',
- [2,'O homem que comprou o galpão levou nosso livro azul. Guardava até o papel do primeiro cafezinho.'],
- [0,'Aquele que você lançou como despesa de transporte?'],
- [2,'Eu andei três quadras pra buscar.'],
- [1,'Se o livro ainda estiver com a gangue, dá pra comparar as datas com a folha falsa.']],
-['Distrito Industrial','O turno fantasma','Portão da fábrica','factory','TURNO 03',
- [2,'No livro azul, a fábrica encerrou o terceiro turno em abril.'],
- [1,'Na conta da prefeitura, esse turno continua recebendo até hoje.'],
- [0,'O nome do fiscal tá em todas as páginas. Bento Vale.'],
- [1,'Quero ver essa fábrica com meus próprios olhos.']],
-['Distrito Industrial','Firma aberta','Escritório de compras','factory','PEDIDO 32',
- [1,'Tem um aviso no portão. Fornecedores podem consultar os pedidos antigos.'],
- [2,'Serve uma empresa de verdade ou a minha locadora de carrinhos de mão?'],
- [0,'A que você fechou por falta de carrinho?'],
- [1,'Vou consultar o cadastro com uma empresa nossa. Quero descobrir quem assinou o pedido 32.']],
-['Ouro Velho','A última série','Banana Gym','gym','ARMÁRIO 32',
- [1,'O pedido foi entregue aqui. Minha mãe trabalhava na recepção depois do turno na fábrica.'],
- [2,'Ela colou meu recorde de levantamento na parede. Ainda tá lá!'],
- [0,'Embaixo tem um bilhete. “Só entreguem a chave do armário depois do treino.”'],
- [1,'É a letra dela. Até numa investigação ela dá um jeito de me tirar do sofá.']],
-['Distrito Clandestino','O lado B','Fita do armário 32','yard','FITA 32',
- [1,'Tinha uma fita no armário. De um lado, aula de aeróbica. Do outro, a voz do Vale.'],
- [3,'Se você quer ouvir o fim, traz uma encomenda. Meu toca-fitas tá funcionando na base do carinho.'],
- [2,'Eu pago o conserto.'],
- [3,'Você ainda me deve um toca-fitas, Trevor.']],
-['Vice City','A voz na fita','Gravação recuperada','neon','ARQUIVO 09',
- [4,'Guarda os originais no Megabanco. Se alguém perguntar, os quarenta e sete receberam.'],
- [0,'Pausa. Tem outra voz no fundo.'],
- [1,'É a minha mãe. Ela pergunta se ele consegue dormir à noite.'],
- [2,'Foi ela que gravou tudo. E foi ela que mandou a caixa, né?'],
- [1,'Vou perguntar quando tiver os contratos na mão.']],
-['Vice City','Os originais','Megabanco','vault','47 CONTRATOS',
- [0,'No dia que eu assinei, o Vale virou a página antes de me deixar ler.'],
- [1,'E você passou nove anos sem voltar pra conferir?'],
- [0,'Passei nove anos torcendo pra nunca descobrir. Hoje eu vou até o fim.'],
- [2,'O Yas fica com as bolsas. Os papéis vão pra quem tá com o nome neles.']],
-['Vice City','Ao vivo','Grade de largada','race','MACACO NEWS',
- [1,'O contrato diz que o Michael abriu mão do salário de todo mundo. Aqui tá a página que faltava.'],
- [0,'Eu vou contar isso na frente das câmeras. Com meu nome e meu rosto.'],
- [2,'A entrevista do vencedor vai ao ar sem corte. E adivinha quem entrega o troféu?'],
- [1,'Bento Vale. Vou fazer ele esperar no pódio.']],
-['Ouro Velho','Microfone aberto','Depois da corrida','city','NO AR',
- [4,'Desliguem esse microfone. Franklin, a gente pode conversar em particular?'],
- [1,'A luz vermelha ainda tá acesa, doutor.'],
- [4,'Dez mil. Só preciso que você diga que os dois inventaram essa história.'],
- [1,'Se quer uma resposta, vai ter que me encontrar em Ouro Velho.']],
-['Ouro Velho','A terceira cadeira','Mesa da cozinha','home','DOMINGO',
- [0,'Eu que mandei a banana. A sua mãe mandou a chave. Ela me fez prometer que eu ia aparecer dessa vez.'],
- [1,'Ela pôs três cadeiras na varanda. Achei que uma era pra ela.'],
- [2,'Eu fico de pé. Ainda tô decidindo se consigo sentar do lado desse cara.'],
- [1,'Vamos pra casa. Tem café e tem um monte de coisa que precisa ser dita.']],
-['Ouro Velho','O preço de uma assinatura','A última ligação','home','M$ 10.000',
- [4,'O dinheiro cai na hora. Você fica com o crédito pela denúncia e os dois levam a culpa.'],
- [0,'Meu nome já tá nesses papéis. Se quiser me deixar de fora da sua vida, eu entendo.'],
- [2,'Eu quero meu amigo de volta. Mas não vou escolher por você.'],
- [1,'Tem uma caneta na mesa. É a mesma que a minha mãe usava pra assinar o nome inteiro.']],
-['Vila Oeste','A mesa comprida','Seis meses depois','farm','47 PAGOS',
- [1,'Foi preciso juntar quatro mesas pra caber todo mundo. Minha mãe fez questão de conferir cada recibo.'],
- [0,'Assinei o meu por último. Li até o nome da gráfica.'],
- [2,'Michael, domingo você vem comigo. Preciso cancelar uma entrega no cemitério.'],
- [1,'Na volta, os dois brigaram pela última banana. Pela primeira vez em nove anos, ninguém foi embora.']]
+["Ouro Velho","Procura-se uma banana","Segunda • 08h12","city","TESTE DE ELENCO",[3,"Quanto você cobra pra fugir de um supermercado?"],[1,"Depende. Eu vou estar com as compras ou com o caixa?"],[3,"É um comercial pro Grande Prêmio. Quinhentas pratas por uma manhã. Tem que dirigir fantasiado."],[1,"De piloto?"],[3,"De banana. O piloto é um ator de verdade."],[1,"Por quinhentos eu descasco essa porra com o carro andando. Cadê o teste?"],[3,"Mercado da Vila Oeste. E vai de tênis. O último cara entrou de chinelo e ainda tá lá dentro."]],
+["Vila Oeste","Só aparece o pé","Segunda • 09h00","farm","VALE TV",[4,"Adorei a batida. A senhora agarrada no capô ficou muito natural."],[1,"Ela veio comprar pão, seu maluco. Eu já pedi desculpa umas quinze vezes."],[4,"Bento Vale, dono da Vale TV. Quero você no comercial do meu GP. Vai roubar a Banana de Ouro, o troféu da corrida."],[1,"Pera aí. Roubar?"],[4,"De mentira, garoto. Cenário, joia falsa, figurante. No fim você tira a cabeça da fantasia e grita o nome do refrigerante."],[1,"E os quinhentos?"],[4,"O Michael leva o dinheiro e o carro pra oficina de Ouro Velho. Corre lá antes que ele gaste os dois."]],
+["Ouro Velho","O dublê do dublê","Segunda • 10h20","garage","CARRO 08",[0,"Fecha essa porta devagar. Tô com uma ressaca que dá pra ouvir a cor do sol."],[1,"Michael? Cadê meus quinhentos?"],[0,"Dei de entrada no carro. O resto a gente recebe depois da filmagem."],[1,"Você comprou um carro com o meu cachê?"],[0,"Aluguei. E falei pra locadora que você é campeão de corrida."],[1,"Puta que pariu. O que mais você inventou?"],[0,"Que eu tenho uma produtora. Vamos na concessionária. Ainda dá tempo de tornar uma dessas coisas verdade."]],
+["Ouro Velho","Carteira de campeão","Segunda • 11h05","garage","SELETIVA",[0,"Qualquer vitória serve. Mostra o resultado e eles liberam o carro."],[1,"E se eu perder?"],[0,"Eu volto a vender apartamento e você volta praquele salão que fez essa merda na sua cabeça."],[1,"Tá se achando engraçado, Mike?"],[0,"Teu barbeiro passou a máquina, acabou a luz e vocês dois decidiram que tava bom?"],[1,"Irmão, você pediu crédito pra alugar um carro e o banco ligou pra mim pra saber se você era gente."],[0,"Tá. Essa doeu."],[1,"Então segura meu boné aí, ô empresário de porra nenhuma. Vou ganhar tua corrida."]],
+["Ouro Velho","Uma tomada só","Segunda • 16h40","race","DIÁRIA 01",[1,"Ganhei. E aí, como ficou o cabelo na foto do pódio?"],[0,"Um desastre. Comprei uma cópia pra minha carteira."],[4,"Mudança de plano. Vamos gravar na joalheria de Vice. Fachada de verdade, réplica na vitrine."],[1,"E o resto do elenco?"],[4,"Os três de jaqueta vermelha são meus. Vão tentar tomar o troféu de vocês. Façam um show."],[0,"Quem tá na câmera?"],[4,"Um sujeito chamado Trevor. Pedi silêncio no set e ele desligou o bairro inteiro."],[0,"Ah, merda. Franklin, a gente precisa conversar no caminho."]],
+["Vice City","Corta, caralho!","Segunda • 18h03","neon","VALE TV • REC",[0,"Trevor era meu sócio. Eu saí da produtora e deixei pra ele uma van e umas contas."],[1,"Quantas contas?"],[0,"Todas. Ei, por que aquele cara tá fechando a porta com o pessoal lá dentro?"],[2,"Mike! Tô no rádio da câmera. O Vale mandou os três apagarem vocês assim que pegarem a banana!"],[1,"Corta! CORTA, CARALHO!"],[2,"A equipe já foi embora, gênio. Só ficou a câmera da vitrine. Ela tá mandando tudo pro canal do Vale!"],[0,"O Vale quer a gente no jornal. A réplica tem a marca de quem fez o comercial. Pega ela antes desses caras!"],[1,"Quinhentos conto. Eu saí de casa por quinhentos conto."]],
+["Vice City","O roubo de oito milhões","Segunda • 22h10","home","M$ 8.000.000",[4,"Na edição de hoje da Vale TV, imagens exclusivas do roubo da Banana de Ouro, avaliada em oito milhões!"],[1,"Oito milhões? Mike, a minha tá com uma emenda no meio e um parafuso de brinquedo."],[0,"Cortaram a parte em que eu pergunto onde fica o camarim. Ficou só você gritando e eu correndo com a bolsa."],[1,"Avisa que na próxima eu quero porcentagem do anúncio de pomada que passou no meio."],[0,"O Yasmonkey compra os espólios. Enquanto ele conta a grana, mostra a réplica. Quero saber quem fez essa porcaria."],[1,"E quem vai me devolver os quinhentos, Michael?"],[0,"Você tem uma memória de filho da puta."]],
+["Distrito Clandestino","O homem da câmera","Terça • 00h25","yard","CÂMERA 2",[3,"Tem duas iniciais embaixo da tinta. T.P. O Trevor fez essa banana na garagem dele."],[1,"Então ele pode contar pro jornal que era tudo combinado."],[3,"Pode. Só que a Vale TV acaba de botar a cara dele na tela como chefe da quadrilha."],[2,"YASMONKEY, TIRA ESSA MERDA DO VIVA-VOZ!"],[3,"Tarde demais."],[2,"Traz o Mike aqui pra casa. Eu quero olhar no olho desse desgraçado quando ele disser que foi coincidência."],[1,"Se eu demorar, é porque ele tá tentando abrir a porta com o carro andando."]],
+["Casa do Trevor","Saudade é o cacete","Terça • 01h00","home","O REENCONTRO",[0,"Trev… quanto tempo, hein? Cê tá bem?"],[2,"Tô ótimo, Mike. Tô na televisão, tô famoso, tem um helicóptero em cima do meu banheiro."],[0,"Eu não sabia que era uma armação."],[2,"E A VAN, SEU FILHO DA PUTA? Também não sabia que era alugada? O dono veio buscar no enterro do meu tio!"],[2,"Você é um caloteiro, um mentiroso, um bosta de mocassim que consegue falir até uma rifa de igreja!"],[1,"Porra, Mike. No enterro?"],[0,"Eu paguei a primeira prestação."],[2,"ERA A CAUÇÃO, SEU IMBECIL!"],[1,"Tá bom! Guarda um pouco desse ódio pros caras que pegaram a câmera. Trevor, agora você dirige."]],
+["Distrito Clandestino","Devolve a porra da câmera","Terça • 02h15","garage","CÂMERA 2",[2,"Reconheci a van pelo amassado no teto. Meu tio caiu ali num réveillon."],[1,"É a mesma van?"],[2,"É. O Vale contratou os caras que vieram buscar. Sabe o que tem dentro da câmera?"],[1,"A gravação da joalheria?"],[2,"E o ensaio. Com o Vale segurando a banana de plástico e ensinando o Mike a parecer menos bêbado."],[1,"Isso dá pra mandar pra qualquer emissora do país."],[2,"Primeiro a gente precisa sair daquela base com a câmera. E, se der, com o rádio da van. Aquele eu paguei."]],
+["Distrito Clandestino","Sorria, você tá ferrado","Terça • 04h50","yard","SEM CARTÃO",[1,"A câmera tá inteira. Cadê o cartão?"],[2,"Na mão daquele arrombado ali. Dá uma olhada na última foto salva na memória interna."],[1,"O cara tirou uma selfie com o cartão?"],[2,"Fez biquinho e tudo. Lê a placa atrás dele."],[1,"Vale TV. Edição e efeitos especiais. Distrito Industrial."],[2,"A essa altura já devem ter botado um dragão na perseguição."],[1,"Pior. Botaram você chorando na delegacia."],[2,"Aquilo foi no casamento da minha irmã!"]],
+["Distrito Industrial","Oferecimento de quem?","Terça • 07h30","factory","SEJA SÓCIO",[1,"A recepcionista me reconheceu na hora. Pediu uma foto imitando o assalto."],[2,"E você tirou?"],[1,"Tirei. Ela disse que o Vale vendeu o caso como série. Hoje tem prévia pros donos das empresas que anunciam no canal."],[2,"Então a gente compra uma empresa."],[1,"Por que você fala isso como se fosse comprar uma coxinha?"],[2,"Porque se eu falar devagar você vai perceber o tamanho da merda."],[1,"Beleza. Na nossa empresa a gente abre a prévia dos anunciantes e vê quem editou o episódio."]],
+["Distrito Industrial","Paga pra ver","Terça • 12h40","factory","CENA EXCLUÍDA",[2,"Pausa aí. Volta dois segundos. Tá vendo a mulher atrás do Vale levantando o papel?"],[1,"“Cortaram o ensaio. Guardei uma cópia. Academia, armário 32.” Por que ela tá ajudando a gente?"],[2,"Escuta o fim do vídeo."],[4,"E tira o nome da editora dos créditos. Se ela reclamar, manda a conta do café que ela bebeu."],[1,"Ah. Tá explicado."],[2,"Só entra no vestiário quem treina. Vamos malhar."],[1,"Se você gritar “bora, monstro” uma vez, eu vou embora."],[2,"Fechou, princesa."]],
+["Ouro Velho","Dia de perna","Terça • 15h20","gym","ARMÁRIO 32",[1,"Eu tô tremendo tanto que precisei sentar pra botar a meia. Me fala que valeu a pena."],[2,"Uma fita. Tá escrito “ensaio completo, sem cortes”."],[1,"Que ano é hoje, porra? Quem ainda usa fita?"],[2,"Eu. O Vale tomou o cartão, mas a câmera também mandava o vídeo pra ilha de edição. A menina salvou antes de apagarem."],[1,"E você tem como tocar isso?"],[2,"Tinha. Vendi o aparelho pro Yasmonkey quando precisei pagar a van."],[1,"Claro. Vou vender alguma coisa pra ele. Pelo tanto que ele cobra de comissão, vai ter que ligar essa bosta de graça."]],
+["Distrito Clandestino","Ouro de verdade","Terça • 20h10","yard","ENSAIO • PLAY",[4,"Mais alto, Michael! Fala “ninguém encosta na minha banana” olhando pra lente!"],[0,"Pula essa parte, pelo amor de Deus."],[3,"Psiu. Agora ele acha que desligaram."],[4,"Já guardei a de ouro no Megabanco de Vice. O seguro paga os oito milhões e domingo eu ainda vendo a final da série."],[1,"Ele ganha no seguro, ganha na audiência e a gente vai preso no último episódio."],[2,"Então vamos mudar o final. A gente pega a verdadeira."],[0,"E mostra as duas juntas. Quero ver aquele merda explicar como roubaram a mesma banana duas vezes."]],
+["Megabanco • Vice","O segundo primeiro roubo","Quarta • 01h30","vault","M$ 15.000",[1,"Só pra eu entender. Pra provar que eu não roubei oito milhões, eu vou roubar um banco?"],[0,"E sair com quinze mil. Se serve de consolo, é um prejuízo bem menor."],[1,"Ah, agora eu tô tranquilo pra caralho."],[2,"A de plástico pesa trezentos gramas. A de ouro pesa doze quilos. Se tiver dúvida, deixa cair no pé do Michael."],[0,"Eu ouvi, Trevor."],[2,"Era pra ouvir mesmo."],[1,"Eu levo o troféu. Vocês dividem as bolsas comigo. E ninguém dá entrevista até a gente ter certeza de que vai ser ao vivo."]],
+["Vice City","Sem intervalo","Domingo • 14h00","race","GP DE VICE",[1,"A gente mandou a fita pra três jornais. O primeiro pediu exclusividade, o segundo pediu dinheiro."],[0,"E o terceiro?"],[1,"Era o segundo de bigode. Mas o GP vai passar na TV Litoral. O vencedor ganha um minuto ao vivo, sem corte."],[2,"Eu levo as duas bananas pro pódio."],[0,"Por favor, dessa vez usa uma bolsa."],[1,"Se eu ganhar, mostro as duas e aviso que a fita vai ao ar hoje à noite. Quero ver o Vale comprar um estádio inteiro."],[0,"Aquele filho da puta vai tentar. Acelera."]],
+["Vice City","A proposta indecente","Domingo • 17h45","neon","APLAUSOS",[4,"Trezentas mil pessoas viram você erguer duas bananas. Sabe quantas assinaram meu canal nos últimos dez minutos?"],[1,"Vai se foder, Vale."],[4,"Quatorze mil. A dúvida vende. A fita acaba com a dúvida. Quero comprar o original e a sua versão da história."],[1,"Qual versão?"],[4,"Michael planejou tudo. Trevor fez a cópia. Você foi enganado. Dez mil na sua conta e um programa só seu."],[1,"Dois vilões excelentes. Vou mandar o contrato pra Ouro Velho. Me liga antes das onze. E, Franklin… adorei o corte de cabelo."],[4,"Dois vilões excelentes. Me liga de Ouro Velho antes das onze. E, Franklin… adorei o corte de cabelo."],[1,"Agora eu tenho certeza de que esse cara é um canalha."]],
+["Ouro Velho","Três pratos","Domingo • 20h30","city","MESA PRA TRÊS",[1,"Ele me ofereceu dez mil pra botar tudo nas costas de vocês."],[2,"Só dez? Porra, Mike, a gente já valeu mais."],[0,"Eu aceitei o comercial mesmo sabendo quem era o diretor. Precisava da grana. E deixei vocês dois pagarem a conta de novo."],[2,"Você sabia que ele ia ferrar a gente?"],[0,"Não. Mas quando o Trevor ligou, eu vi o nome e deixei tocar. Se eu tivesse atendido, ele tinha avisado antes."],[2,"Eu liguei pra pedir os duzentos da van, seu idiota."],[0,"Ah."],[2,"Mas na segunda vez era pra avisar. Vamos pra casa. A comida tá esfriando."]],
+["Ouro Velho","Dez mil ou três idiotas","Domingo • 22h59","home","NO AR EM 3…",[0,"A TV Litoral tá esperando. Se você autorizar, eles passam a fita inteira. Inclusive a parte em que eu danço."],[2,"Principalmente a parte em que você dança."],[1,"E se eu aceitar a grana?"],[2,"Aí amanhã eu acordo sendo o bandido da televisão. E você toma café sozinho pro resto da vida."],[0,"A escolha é tua, Franklin. Eu já fiz escolha demais pelos outros."],[1,"Mike, se a gente sair dessa, você me deve quinhentos."],[0,"Eu sei."],[1,"E um pedido de desculpas pro meu barbeiro."],[0,"Também não vamos exagerar."]],
+["Vila Oeste","Mais uma tomada","Seis meses depois","farm","DIÁRIA 02",[3,"O Vale perdeu o canal, o seguro cobrou os oito milhões de volta e a editora ganhou um programa. E vocês?"],[1,"Devolvemos os troféus e pegamos seis meses de serviço comunitário pelo estrago. Hoje é o último dia. Vamos gravar um vídeo de trânsito pro mercado."],[0,"Antes de começar… quinhentos pro Franklin. Duzentos pro Trevor. E as chaves da van. Comprei de volta."],[2,"Eu tinha preparado um discurso te mandando tomar no cu. Agora eu vou ter que improvisar."],[1,"Cadê a senhora do carrinho?"],[3,"No volante. Ela só aceitou fazer o vídeo se você ficasse na frente do carro."],[1,"Justo. Me dá a cabeça da banana."],[2,"Câmera rodando. Mike, sai da frente, porra! ELA JÁ ENGATOU A RÉ!"]]
 ];
-const lonely=['Ouro Velho','Uma luz acesa','Seis meses depois','city','32 • PENDENTE',
- [1,'O Vale mandou emoldurar o cheque. A moldura custou mais que o meu primeiro carro.'],
- [1,'Na televisão me chamam de herói. Minha mãe ainda guarda a folha com os quarenta e sete nomes.'],
- [1,'Hoje apareceu uma banana na varanda. Dessa vez, sem bilhete.'],
- [1,'Botei três cadeiras na mesa. Depois guardei duas.']];
+const lonely=['Ouro Velho','O dono do horário','Seis meses depois','home','FRANKLIN AO VIVO',
+ [3,'Vim trazer tua parte da venda da van. O Trevor pediu pra descontar duzentos.'],
+ [1,'Ele perguntou de mim?'],
+ [3,'Perguntou se o programa ainda passa domingo. Ele e o Mike montaram uma oficina longe daqui. Domingo é a folga deles.'],
+ [1,'Eles assistem?'],
+ [3,'Eles desligam a TV.'],
+ [1,'O Vale me deu o camarim que eu pedi. Geladeira cheia, sofá de couro, até uma placa com meu nome.'],
+ [3,'Tá na hora. O pessoal quer saber se você ainda lembra o bordão.'],
+ [1,'Claro. Bota a cabeça da banana aí. Ninguém vai ver minha cara mesmo.']];
 function storyScene(i){return episode(i).slice(5)}
 function episode(i){return i===20&&S.ending==='bad'?lonely:screenplay[i]}
 function watchEpisode(i,done){
@@ -1511,9 +1466,9 @@ function specialFrame(dt){
  const t=specialTime,q=S.special,big=q.mega;
  if(t>=13){endSpecial();draw();return}
  let guest=t>=9.5;
- let words=t<2?'Mais tarde…':t<5.7?(big?'O megacofre de Vice City foi esvaziado nesta tarde.':'Joias desapareceram da '+q.place+', segundo a gerência.') :
- !guest?(big?'O banco garante que o dinheiro está seguro. Só não sabe onde.':'A única pista é uma casca de banana. Há oito mil suspeitos.') :
- (big?['Agora eu quero ver quem vai explicar esses contratos.','Os contratos estão aqui. Falta mostrar isso na TV.','Quero ver o gerente tentar explicar essa.']:['Oito mil? Até que eu me misturo bem.','Yasmonkey vai querer ver essa etiqueta.','Eu sabia que devia ter levado uma maçã.'])[S.active];
+ let words=t<2?'Mais tarde…':t<5.7?(big?'Sumiu uma Banana de Ouro do Megabanco de Vice.':'A Vale TV divulgou imagens do roubo da Banana de Ouro.') :
+ !guest?(big?'É a segunda vez que a mesma fruta é roubada nesta semana.':'O troféu do GP valia oito milhões, segundo Bento Vale.') :
+ (big?['Quero ver o Vale explicar essa porra.','Duas bananas, um pódio. Falta ganhar a corrida.','Doze quilos. E o Mike não carregou nem a sacola.']:['Ele cortou o ensaio inteiro!','Oito milhões? Essa merda é de plástico!','Fui eu que pintei essa bosta!'])[S.active];
  const z=t<2?1.24+.24*t:guest?1.54:2.74+.047*(t-2);
  ctx.save();ctx.translate(480,guest||t<2?290:303);ctx.scale(z,z);ctx.translate(-480,guest||t<2?-270:-160);
  homeArt(roomBuilding());
@@ -1521,7 +1476,7 @@ function specialFrame(dt){
  rect(122,16,120,49,'#152449');
  if(big){circle(181,40,23,'#b0c2ce');circle(181,40,19,'#516881');for(let i=0;i<6;i++)line(181,40,181+16*Math.cos(i*1.047),40+16*Math.sin(i*1.047),paper,2);circle(181,40,5,sun)}
  else for(let j=0;j<3;j++)jewel(150+32*j,41,[ice,rose,sun][j]);
- rect(66,91,190,24,'#bc2847');txt(big?'MEGABANCO EM CHOQUE':'SUMIÇO DE JOIAS',161,103,12,paper);
+ rect(66,91,190,24,'#bc2847');txt(big?'OUTRA BANANA?':'SUMIU O TROFÉU',161,103,12,paper);
  if(!guest&&t>2)oval(68,55,4,1+Math.abs(Math.sin(t*12))*2.4,'#662334');
  ctx.restore();
  ctx.save();ctx.translate(480,316+Math.sin(t*3)*1.6);ctx.scale(.95,.95);
@@ -1540,18 +1495,20 @@ function specialFrame(dt){
  $('hint').textContent='Enter ou clique para avançar • Esc para pular'
 }
 function completeMission(){if(!S.missionActive||S.mission>=21)return;
+ const storyFind=({5:'Réplica de plástico',9:'Câmera sem cartão',11:'Prévia da Vale TV',12:'Fita do ensaio',15:'Banana de Ouro',16:'Entrevista ao vivo'})[S.mission];
+ if(storyFind)log('Campanha • '+storyFind);
  if((S.mission===5&&roomType()==='jewel')||(S.mission===15&&roomType()==='mega'))S.special={mega:S.mission===15,place:roomBuilding().name,home:false};
  delete S.partnerId;delete S.crewIntro;ally=null;S.missionActive=false;S.mission++;stat('missions');earn(250+S.mission*30,'Bônus da missão');toast('MISSÃO CONCLUÍDA');save(true)}
 const endings={
- good:[[1,'Doutor Vale? Minha mãe perguntou se o senhor voltou a dormir bem.'],[4,'Quem mais tá ouvindo essa ligação?'],[1,'Os quarenta e sete. O microfone tá na mesa.'],[0,'Eu assinei sem ler. Amanhã vou depor e assumir a minha parte.'],[2,'Eu vou com você. Dessa vez me espera no portão.']],
- bad:[[1,'Pode fazer o depósito. Eu assino.'],[4,'Uma via pra você, a outra fica comigo. E a gravação?'],[1,'Tá na gaveta. O que vai acontecer com eles?'],[4,'Não era essa a pergunta que você devia ter feito antes de assinar?'],[1,'Quando eu cheguei na varanda, as duas xícaras ainda estavam quentes.']]
+ good:[[1,'Põe no ar. Do começo.'],[4,'Franklin, seu idiota, a gente tinha um acordo!'],[1,'A gente tinha um comercial. E você me deve quinhentos, seu filho da puta.'],[0,'Olha lá. Ele acabou de admitir a fraude em rede nacional. Acabou, Trevor.'],[2,'Não acabou, não. Aumenta o volume. É agora que você rebola.'],[0,'Ah, vai tomar no cu.'],[1,'Volta um pouquinho, perdi o passinho.']],
+ bad:[[1,'Fechado, Vale. A fita é sua. O Michael planejou tudo e o Trevor fez a cópia.'],[2,'Fala olhando pra mim, Franklin.'],[1,'Trev, espera. Deixa eu explicar…'],[0,'Você explicou direitinho. Vamos embora, Trevor.'],[4,'Caiu o depósito? Ótimo. Agora faz de novo com mais emoção.'],[1,'Como assim, de novo?'],[4,'O microfone tava desligado.']]
 };
 function decision(replay=false){
- modal('A última ligação','<p>Vale espera na linha. Na mesa estão o contrato, a gravação da sua mãe e um cheque de M$ 10.000.</p><div class="items"><button class="primary" onclick="endStory(\'good\','+replay+')">Colocar a ligação no viva-voz e ficar com os amigos</button><button onclick="endStory(\'bad\','+replay+')">Assinar o acordo e aceitar M$ 10.000</button></div><p>'+(replay?'Reprise • sua escolha original será mantida.':'O acordo deixa apenas Franklin disponível no modo livre.')+'</p>','decision')
+ modal('Último minuto','<p>A TV Litoral espera a autorização de Franklin. Vale oferece dinheiro e um programa pra ele entregar a fita e culpar os amigos.</p><div class="items"><button class="primary" onclick="endStory(\'good\','+replay+')">Exibir o ensaio e ficar com a equipe</button><button onclick="endStory(\'bad\','+replay+')">Trair Michael e Trevor por M$ 10.000</button></div><p>'+(replay?'Reprise • sua escolha original será mantida.':'Se aceitar a oferta, só Franklin ficará disponível no modo livre.')+'</p>','decision')
 }
 function endStory(end,replay=false){
  if(!Object.hasOwn(endings,end)||modalKind!=='decision'||(replay?S.mission!==21:S.mission!==19||!S.missionActive))return;
- closeModal();cutscene(end==='good'?'Irmãos até o fim':'Um império solitário',endings[end],()=>{
+ closeModal();cutscene(end==='good'?'Sem cortes':'Horário nobre',endings[end],()=>{
  stat(end);
  if(!replay){
  S.ending=end;
@@ -1559,7 +1516,7 @@ function endStory(end,replay=false){
  completeMission()
  }
  save(true)
- },['Ouro Velho','A ligação','23h47','home',end==='good'?'VIVA-VOZ':'ACORDO ASSINADO'],19)
+ },['Ouro Velho','A ligação','23h00','home',end==='good'?'TV LITORAL • AO VIVO':'VALE TV • TOMADA 2'],19)
 }
 function switchMenu(){if(race||p().wanted||p().gang){log('Troca indisponível durante perseguição ou corrida.');return}modal('Trocar protagonista','<div class="grid">'+people.map((a,i)=>'<button style="border-color:'+a.color+'" onclick="switchTo('+i+')" '+(S.ending==='bad'&&i!==1?'disabled':'')+'><div style="font-size:32px"'+ '>' +portrait(i,true)+'</div><b>'+a.name+'</b><br><small>'+zones[S.chars[i].zone].name+'</small><br>'+fmt(S.chars[i].cash)+'</button>').join('')+'</div><p>Escolha um protagonista. Seus bens são individuais.</p>','switch')}
 function switchTo(i){if(i===S.active){closeModal();return}if(S.ending==='bad'&&i!==1)return;danceUntil=0;syncCar();save(true);closeModal();switching={from:S.active,to:i,start:performance.now(),changed:false};keys.clear();}
@@ -1571,9 +1528,9 @@ function showMessages(){const c=rendezvous();modal('Mensagens',(c?'<p>☎ '+esc(
 function showBank(){modal('Banco digital','<p class="money">'+fmt(p().cash)+'</p><p>Saldo individual • Total ganho no jogo: '+fmt(metric('earned'))+'</p>','bank')}
 function showRadio(){modal('Rádio',buttons(['Desligado','Banana FM','Vice 80','Kong Rock'].map((n,i)=>item(n,S.radio===i?'Sintonizada':'Estação original','Selecionar',`setRadio(${i})`)).join('')),'radio')}
 function setRadio(i){S.radio=i;showRadio()}
-function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.5.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSave(){syncCar();let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.href=url;a.download='GTB_save_1.6.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importSave(input){let f=input.files[0];if(!f)return;f.text().then(t=>{let v=compactSave(JSON.parse(t));if(!Number.isFinite(v.time)||!Number.isFinite(v.clock)||!Number.isInteger(v.mission)||v.mission<0||v.mission>21||v.version!==1||!Array.isArray(v.chars)||v.chars.length!==3||!v.chars.every(c=>Object.hasOwn(zones,c.zone)&&(!c.room||layouts[c.zone].some(b=>b.id===c.room))&&Array.isArray(c.owned)&&c.owned.length&&[...c.owned,...(c.car?[c.car]:[])].every(v=>Object.hasOwn(carTypes,v.type)&&Array.isArray(v.cargo))&&c.ammo&&c.businesses&&Array.isArray(c.loot)&&Number.isInteger(c.wanted)&&c.wanted>=0&&c.wanted<=5)||!people[v.active]||!Array.isArray(v.visited)||!Array.isArray(v.unlocked)||!v.stats||!v.audio||!v.cooldowns||!Array.isArray(v.logs))throw Error('Save incompatível');resetGameState(v);log('Save importado.');updateUI()}).catch(()=>toast('Arquivo de save inválido.'))}
-function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.5.0</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
+function menu(){modal('Menu principal','<p>Grand Theft Banana: Metropolis • 1.6.0</p><div class="items"><button class="primary" onclick="closeModal()">Continuar jogo</button><button onclick="save();closeModal()">Salvar localmente</button><button onclick="exportSave()">Exportar save (.json)</button><label class="item">Importar save <input type="file" accept=".json" onchange="importSave(this)"></label><button onclick="settings()">Configurações de áudio</button><button onclick="if(confirm(\'Apagar toda a partida atual?\')){resetGameState(fresh())}">Nova partida</button></div><p>O save local depende do navegador e do endereço do arquivo. Exporte antes de trocar de versão.</p>','menu')}
 function settings(){modal('Áudio', ['master','music','sfx'].map((k,i)=>'<div class="item"><label>'+['Geral','Música','Efeitos'][i]+'</label><input type="range" min="0" max="1" step="0.05" value="'+S.audio[k]+'" oninput="S.audio.\''+k+'\'=Number(this.value)" data-audio="'+k+'"></div>').join('')+'<button onclick="toggleSound();settings()">'+(S.audio.enabled?'Desligar som':'Ligar som')+'</button>','settings');document.querySelectorAll('[data-audio]').forEach(el=>{el.removeAttribute('oninput');el.oninput=()=>{S.audio[el.dataset.audio]=Number(el.value)}})}
 function toggleSound(){S.audio.enabled=!S.audio.enabled;$('sound').textContent=S.audio.enabled?'🔊 Som':'🔇 Mudo';unlockAudio()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function round(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function line(x,y,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}function txt(s,x,y,size=12,c='#f8edcf',align='center'){ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
