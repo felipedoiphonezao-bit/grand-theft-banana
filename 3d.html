@@ -3085,9 +3085,8 @@ function capturePC(){
  try{C.requestPointerLock?.()?.catch(()=>city3.noLock())}catch{city3.noLock()}
 }
 function playPC(){
- pcStarted=true;$('startPC').hidden=true;C.focus();
+ pcStarted=true;$('startPC').hidden=true;C.focus();capturePC();
  try{if(!document.fullscreenElement)document.documentElement?.requestFullscreen?.()?.catch(()=>toast('Use F11 para esconder as barras do navegador.'))}catch{}
- capturePC()
 }
 function hudPC(){
  const cinema=!!(race||S.battle||S.special||S.defeat||switching||cab||modalKind==='cutscene');
@@ -3121,7 +3120,7 @@ function installPC(){
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){pcStarted=false;keys.clear();ungrab()}});
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==C){keys.clear();mouseHeld=false;city3.release()}else pcStarted=true});
  document.addEventListener('mousemove',e=>{
- if(document.pointerLockElement===C||e.target===C&&pcStarted&&!document.pointerLockElement)city3.look(e.movementX,e.movementY)
+ if(document.pointerLockElement===C||e.target===C&&pcStarted&&!document.pointerLockElement&&(!C.requestPointerLock||city3.fallback()))city3.look(e.movementX,e.movementY)
  });
  C.addEventListener('mousedown',e=>{
  if(!gameFree()||!city3.active()||e.button>2)return;
