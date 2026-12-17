@@ -16,7 +16,7 @@ button.primary,#missionBtn{background:#ffd065;color:#192432;border-color:#ffe29d
 @media(min-width:1000px){#layout{max-width:min(1550px,calc((100vh - 172px)*1.5 + 336px));min-width:980px}}
 .scene .faces{gap:12px}.faces svg,#modal button svg{width:clamp(55px,10vw,100px);height:auto;vertical-align:middle}
 @media(max-height:800px) and (min-width:951px){header{padding:5px 14px}#layout{padding:7px}#side{gap:5px}.panel{padding:8px}#hud{font-size:12px}}
-</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS 3D</span></h1><small>EXPERIMENTAL • Arraste para girar ou use Z/X • C muda a câmera • F alterna 2D/3D</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
+</style></head><body><header><div><h1>🍌 GRAND THEFT BANANA <span class="gold">METROPOLIS 3D</span></h1><small>3D • P retrato • Arraste para girar ou use Z/X • C muda a câmera • F alterna 2D/3D</small></div><div><button id="sound">🔊 Som</button> <button id="saveBtn">Salvar</button> <button id="menuBtn">Menu</button></div></header><div id="layout"><div id="stage"><canvas id="game" width="960" height="640" tabindex="0"></canvas><div id="hud"><div><b id="place"></b><br><small id="clock"></small></div><div style="text-align:right"><b id="money" class="money"></b><br><span class="stars" id="stars"></span></div></div><div id="hint"></div></div><aside id="side"><div class="panel"><h3>Personagem</h3><div class="stat"><b id="name"></b><span id="life"></span></div><div class="bar"><i id="hpbar"></i></div><div id="gear" class="muted" style="margin-top:8px"></div></div><div class="panel"><h3>Campanha</h3><b id="missionTitle"></b><p id="objective" class="muted" style="margin:6px 0"></p><div class="bar"><i id="progress"></i></div><button style="width:100%;margin-top:8px" id="missionBtn">Missões / iniciar</button></div><div class="panel"><h3>Controles</h3><div id="actions"></div><small>WASD / setas: mover • mouse: selecionar alvo • segure 2 para disparo arcade</small></div><div class="panel"><h3>Metropolis</h3><div class="stat"><span id="worldStat"></span><span id="trophyStat"></span></div><div id="eventStat" class="muted"></div><div class="foot"><button id="mapBtn">Mapa</button><button id="trophyBtn">Troféus</button></div></div><div class="panel"><h3>Registro</h3><div id="log"></div></div></aside></div><div id="overlay"><div id="modal" role="dialog" aria-modal="true"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), C=$('game'), ctx=C.getContext('2d'), W=30,H=20,T=32, SAVE='gtb.metropolis.3d.v1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), fmt=n=>'M$ '+Math.floor(n).toLocaleString('pt-BR'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2828,7 +2828,11 @@ const {sin,cos,sqrt,PI,abs,min,max,floor}=Math,TAU=2*PI,B=2.6,navy=0x1b2038,glas
 let theta=-.32,tilt=0,view=0,pan=null,dragged=false,free=true,space='',minute=-1,ground=[],batch=[],buildings=[],labels=[],signals=[],targets=[],unitScale=1,px,pz,ex,ey,ez,cy,sy,cp,sp,night,inside,fog,F=630,ox=0,oz=0,ca=1,sa=0,card=false,wasMoving=0,heroDir=0;
 const memory=new WeakMap(),hex=s=>typeof s==='number'?s:parseInt((s||'#b6a597').slice(1,7),16);
 function pos(x=0,z=0,a=0,s=1){ox=x;oz=z;ca=cos(a)*s;sa=sin(a)*s;unitScale=s}
-function pt(x,y,z){return [ox+ca*x+sa*z,y*unitScale,oz+ca*z-sa*x]}
+let portrait3=false,fall=0,head=0,dusk=false;
+function pt(x,y,z){
+ if(head){let u=x;x=x*cos(head)+z*sin(head);z=z*cos(head)-u*sin(head)}
+ if(fall){let u=x;x=x*cos(fall)+y*sin(fall);y=.39*sin(fall)+y*cos(fall)-u*sin(fall)}
+ return [ox+ca*x+sa*z,y*unitScale,oz+ca*z-sa*x]}
 function face(a,b,c,d,col,light=1){
  let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],i=c[0]-a[0],j=c[1]-a[1],k=c[2]-a[2];
  let nx=dy*k-dz*j,ny=dz*i-dx*k,nz=dx*j-dy*i;
@@ -2984,6 +2988,10 @@ function outside(){
  for(let x of [1,5.8,11.7,18.3,24.25,29.5])for(let z of [.52,7.45,12.61,19.45]){
  if(!blocked(floor(x),floor(z))&&!onRoad(floor(x),floor(z)))palm(x*B,z*B,4.1+(x*z%2))
  }
+ for(let side of [-1,1]){
+ pos(39+side*10,26);
+ for(let d of [-22,22]){box(0,4,d,.22,8,.22,0x6e4537);box(0,7.63,d,2.5,.14,.16,0x533831)}
+ for(let k of [-1,0,1])for(let i=-4;i<4;i++)tube(k,6.55+i*i*.074,i*5.5,k,6.55+(i+1)**2*.074,(i+1)*5.5,.025,.025,navy,3)}
  for(let j=0;j<44;j++)if(abs(j*2-43)>7)palm(j%2?-3:81,2*j-17,4+j%4);
  for(let j=0;j<25;j++){if(abs(j-12)<2)continue;palm(j*3.2,j%2?-3:55,4+j%3)}
  if(zones[p().zone].type==='road')for(let i=0;i<48;i++){let x=i*47%30,z=i*13%20;if(!onRoad(x,z)&&!blocked(x,z))palm(x*B,z*B,4+i%3)}
@@ -3041,24 +3049,46 @@ function monkey3(x,z,dir,j,color,step,o,hero=false){
  const guard=['cop','soldier','guard'].includes(o.kind),gang=o.kind==='gang',out=o.outfit||{};
  let skin=0xffbf7c,fur=j===2?0x82432b:j===1?0x74422d:0x884832;
  let shirt=out.shirt!=null?hex(looks[out.shirt][3]):guard?0x284873:gang?navy:hex(color);
- let t=step*sin(S.time*17),s=abs(t)*.062;
- pos(x,z,dir,hero?1.09:.99);shadow(-.17,-.11,.72,.45,0x464059);shadow(0,0,.42,.32,0x28243b,.049);
- if(o.hp<=0||o.downUntil>S.time){ball(.39,.31,0,.46,.38,.41,fur);ball(-.29,.24,0,.42,.23,.32,shirt);return}
- const close=hero||Math.hypot(px-x,pz-z)<12,N=close?13:7,K=close?8:4;
- tube(0,.53,-.22,-.37,.54,-.67,.074,.06,fur);tube(-.37,.54,-.67,-.41,.93+t*.07,-.83,.062,.055,fur);tube(-.41,.93+t*.07,-.83,-.18,1+t*.07,-.77,.06,.048,fur);
+ const state=memory.get(o)||{time:S.time,gait:0,mix:0,fall:0,seed:x+z};
+ memory.set(o,state);
+ let dt=max(0,min(.12,S.time-state.time));state.time=S.time;
+ state.mix+=(step-state.mix)*(1-Math.exp(-dt*19));state.gait+=dt*14*state.mix;
+ let clock=S.time+state.seed,t=state.mix*sin(state.gait),idle=sin(clock*2.7)*(1-state.mix),s=abs(t)*.049+.018*idle;
+ const down=o.hp<=0||o.downUntil>S.time;
+ state.fall=clamp(state.fall+dt*(down?3.6:-3),0,1);
+ const close=hero||Math.hypot(px-x,pz-z)<12,N=close?14:7,K=close?9:4;
+ pos(x,z,dir,hero?1.09:.99);shadow(-.41,-.22,1.02,.42,0x41374b);shadow(0,0,.52,.32,0x28243b,.049);
+ fall=state.fall*PI*.49;
+ const denim=0x354460,trim=0x212031;
+ tube(0,.58,-.22,-.37,.54,-.67,.074,.06,fur);tube(-.37,.54,-.67,-.41,.93+t*.07,-.83,.062,.055,fur);tube(-.41,.93+t*.07,-.83,-.18+.12*idle,1+t*.07,-.77,.06,.048,fur);
  for(let r of [-1,1]){
- tube(r*.158,.64+s,0,r*.2,.19,r*t*.23,.136,.113,0x283453);
- ball(r*.20,.16,.077+r*t*.23,.16,.135,.238,navy,7,4);
- box(r*.20,.07,.081+r*t*.23,.3,.062,.407,white);
- const ey=o.raised?1.52:.59+s;
- tube(r*.335,1+s,0,r*.493,ey,.06-r*t*.28,.132,.092,fur);
- ball(r*.492,ey,.08-r*t*.28,.117,.132,.123,skin,7,4);
- ball(r*.35,1+s,0,.161,.181,.184,shirt,7,4)
+ const lift=max(0,r*cos(state.gait))*state.mix*.16,stride=r*t*.32;
+ tube(r*.164,.79+s,0,r*.209,.465+lift,.067+stride*.52,.171,.146,denim);
+ tube(r*.209,.465+lift,.067+stride*.52,r*.247,.169+lift,stride,.145,.154,denim);
+ ball(r*.247,.143+lift,.075+stride,.172,.142,.254,trim,8,5);
+ box(r*.247,.057+lift,.081+stride,.318,.062,.432,white);
+ if(close)for(let i=0;i<3;i++)box(r*.247,.286+lift-i*.024,.147+stride+i*.05,.162,.016,.025,white);
+ let elbow=.98+s+(o.raised?.46:0),wrist=o.raised?1.91:.661+s+.03*idle,reach=.112-stride;
+ tube(r*.39,1.283+s,0,r*.55,elbow,reach*.4,.168,.128,shirt);
+ ball(r*.55,elbow,reach*.4,.13,.129,.13,fur,7,4);tube(r*.55,elbow,reach*.4,r*.546,wrist,reach,.119,.09,fur);
+ ball(r*.546,wrist,reach,.119,.14,.127,skin,7,4);
+ ball(r*.391,1.268+s,0,.179,.183,.19,shirt,8,5);
+ if(close){tube(r*.545,wrist+.121,reach*.79,r*.545,wrist+.195,reach*.72,.113,.116,trim);
+ ball(r*.462,wrist+.03,reach+.071,.056,.071,.067,skin,6,4)}
  }
- ball(0,.83+s,0,.408,.461,.334,shirt,N,K);
- if(j===0){box(0,.94+s,.318,.14,.35,.06,white);box(0,.915+s,.36,.074,.34,.033,navy)}
- if(gang||out.chain===6){for(let r of [-1,1])tube(.27*r,1.09+s,.225,0,.88+s,.352,.024,.024,yellow,4);ball(0,.84+s,.35,.07,.077,.03,yellow,6,4)}
- const y=1.61+s;
+ ball(0,1.37+s,0,.29,.216,.3,fur,9,4);tube(0,.744+s,0,0,1.34+s,0,.326,.415,shirt,12);
+ tube(0,.705+s,0,0,.787+s,0,.342,.345,trim,12);box(0,.746+s,.347,.137,.079,.027,0xe7b467);
+ if(j===2||gang){
+ for(let r of [-1,1]){
+ face(pt(.058*r,.813+s,.379),pt(.254*r,.813+s,.304),pt(.31*r,1.342+s,.337),pt(.097*r,1.348+s,.42),trim);
+ tube(.06*r,.814+s,.386,.099*r,1.35+s,.429,.012,.014,0x9b8370,4);
+ box(.184*r,1.118+s,.401,.137,.048,.031,r===1?yellow:0xd46645)
+ }}
+ if(j===0){box(0,1.14+s,.392,.14,.38,.06,white);box(0,1.13+s,.43,.074,.38,.033,navy)}
+ if(gang||out.chain===6||j===2){for(let r of [-1,1])tube(.23*r,1.368+s,.388,0,1.083+s,.452,.016,.016,yellow,5);ball(0,1.062+s,.457,.057,.064,.021,yellow,8,5)}
+ head=.103*sin(clock*1.56)+.065*t;
+ const blink=down||clock%3.73<.125;
+ const y=1.88+s+.013*idle;
  for(let r of [-1,1]){
  ball(r*.532,y,-.014,.221,.228,.139,fur,9,5);
  ball(r*.558,y,.075,.14,.158,.068,0xf29769,8,5)
@@ -3069,8 +3099,10 @@ function monkey3(x,z,dir,j,color,step,o,hero=false){
  for(let r of [-1,1]){
  if(gang||out.eyes===5){box(.199*r,y+.05,.521,.36,.18,.08,navy);box(0,y+.07,.52,.12,.04,.06,navy)}
  else{
- ball(.205*r,y+.055,.503,.074,.103,.051,0x271e2a,9,6);
- if(close)ball(.205*r+.019,y+.099,.546,.022,.023,.015,white,6,4);
+ if(!blink){
+ ball(.205*r,y+.047,.49,.113,.122,.043,0xffeacf,9,6);
+ ball(.205*r,y+.055,.526,.072,.101,.042,0x271e2a,9,6);
+ if(close)ball(.205*r+.019,y+.099,.568,.022,.023,.015,white,6,4)}else tube(.11*r,y+.05,.52,.31*r,y+.05,.51,.015,.015,trim,4);
  if(j===2||guard)tube(.096*r,y+.145,.506,.306*r,y+.215,.48,.023,.035,0x48252a,6)}
  ball(.059*r,y-.105,.646,.025,.021,.015,0x5e3230,6,4);
  tube(0,y-.243,.647,.117*r,y-.22,.63,.011,.014,0x64372e,5)
@@ -3081,8 +3113,8 @@ function monkey3(x,z,dir,j,color,step,o,hero=false){
  }else if(j===2){
  for(let i=-2;i<=2;i++)tube(i*.166,y+.397-abs(i)*.054,-.047,i*.208+.065,y+.8-abs(i)*.11,-.152,.209,0,0x592a24,7)
  }else if(j===0)ball(0,y+.401,-.05,.588,.216,.493,0x3f2928,N,5);
- if(hero&&held(o)){box(.51,.77+s,.33,.17,.19,.46,navy);box(.51,.86+s,.39,.154,.11,.49,0x9fbbcc)}
- if(o.bagUntil>S.time)box(0,.885,-.351,.61,.63,.32,0x925036)
+ head=0;if(hero&&held(o)){box(.51,.77+s,.33,.17,.19,.46,navy);box(.51,.86+s,.39,.154,.11,.49,0x9fbbcc)}
+ fall=0;if(o.bagUntil>S.time)box(0,.885,-.351,.61,.63,.32,0x925036)
 }
 function car3(x,z,angle,o,police=false){
  pos(x,z,angle);const type=carTypes[o.type]?.base||o.type,van=type==='Van'||type==='Blindado',truck=type==='Picape',sport=['Supercarro','Muscle','Gran Turismo'].includes(type),color=police?0x23283d:hex(o.color),l=van?4.36:4.04,top=van?1.96:sport?1.29:1.55;
@@ -3098,7 +3130,11 @@ function car3(x,z,angle,o,police=false){
  box(r*1.038,1,front-.33,.232,.114,.18,color);
  box(r*.68,.718,l*.5,.51,.145,.075,0xfff6ba,-1);box(r*.68,.72,-l*.5,.485,.165,.066,0xff3349,-1);
  for(let d of [-1,1]){
- let v=d*l*.329;tube(r*.9,.397,v,r*1.075,.397,v,.391,.391,0x18182a,12);tube(r*1.075,.397,v,r*1.091,.397,v,.251,.251,0xb9cddd,10);tube(r*1.09,.397,v,r*1.1,.397,v,.113,.113,navy,7)
+ let v=d*l*.329;tube(r*.9,.397,v,r*1.075,.397,v,.391,.391,0x18182a,12);tube(r*1.075,.397,v,r*1.091,.397,v,.251,.251,0xb9cddd,10);
+ if(Math.hypot(px-x,pz-z)<15)for(let i=0;i<5;i++){
+ let rot=i*TAU/5+(o===p().car||o.flow||police?(x+z)/.39:0);
+ tube(r*1.096,.397,v,r*1.097,.397+.235*cos(rot),v+.235*sin(rot),.031,.046,navy,4)}
+ tube(r*1.09,.397,v,r*1.1,.397,v,.113,.113,navy,7)
  }}
  box(0,top+.05,(front+back-.1)/2,1.72,.11,front-back-.71,police?white:color);
  box(0,.599,l/2+.023,.786,.21,.04,navy);box(0,.569,-l/2-.021,.414,.16,.04,white);
@@ -3116,11 +3152,14 @@ function render(){
  if(inside)interior();else outside();ground=batch;fixed=labels;
  if(!inside)(layouts[zone]||[]).forEach((b,i)=>{batch=[];labels=[];storeFront(b,i);buildings.push({b,mesh:batch,signs:labels})})}
  let [x,z,d]=a.car?driverPose():smooth(a);px=x*B/T;pz=z*B/T;
- const range=[6.1,12,21][view]+(a.car?4:0),pitch=clamp([.136,.42,.93][view]+tilt,.02,1.36);
- cy=cos(theta);sy=sin(theta);sp=sin(pitch);cp=cos(pitch);ex=px+sy*range;ez=pz+cy*range;ey=1.72+range*sp/cp;
- fog=night?[53,57,103]:[255,219,175];pass++;depth.fill(0);
- for(let r=0;r<h;r++){let t=clamp((320-F*sp/cp-r)/240,0,1),sky=night?[13,14,49]:[63,182,255],v=fog.map((c,i)=>c+(sky[i]-c)*t);
+ const photo=portrait3&&!a.car,range=photo?3.94:[6.1,12,21][view]+(a.car?4:0),pitch=photo?-.046:clamp([.136,.42,.93][view]+tilt,.02,1.36);
+ cy=cos(theta);sy=sin(theta);sp=sin(pitch);cp=cos(pitch);ex=px+sy*range;ez=pz+cy*range;ey=(photo?1.53:1.72)+range*sp/cp;
+ dusk=!inside&&!night&&(S.clock%1440<555||S.clock%1440>990);fog=dusk?[255,183,109]:night?[53,57,103]:[255,219,175];pass++;depth.fill(0);
+ for(let r=0;r<h;r++){let t=clamp((320-F*sp/cp-r)/240,0,1),sky=dusk?[156,99,133]:night?[13,14,49]:[63,182,255],v=fog.map((c,i)=>c+(sky[i]-c)*t);
  pixels.fill(0xff000000|(v[2]<<16)|(v[1]<<8)|v[0],r*w,(r+1)*w)}
+ if(dusk){
+ const sun=project([40,24,-80]);if(sun[2]>0){let [X,Y]=screen(sun);
+ for(let i=max(0,floor(Y)-42);i<min(640,Y+42);i++){let r=sqrt(max(0,1764-(i-Y)**2));if(X+r>0&&X-r<960)pixels.fill(0xffaaffff,i*w+max(0,floor(X-r)),i*w+min(w,floor(X+r)))}}}
  labels=fixed.slice();paint(ground);
  for(let {mesh,signs,b} of buildings){
  let blocked=false;
@@ -3155,7 +3194,7 @@ function render(){
  else monkey3(u,v,Math.atan2(px-u,pz-v),who,cast[who]?.color||['#df634d','#438fcb','#49bd87','#efad37','#995abe'][o.look??=abs(o.x+2*o.y)%5],abs(u-cell(o.x))+abs(v-cell(o.y))>.07?1:0,o);
  if(o.hp<=0)continue;
  const speech=chatter&&chatter.end>S.time?(o===chatter.n?chatter.text[0]:o===chatter.partner?chatter.text[1]:''):'';
- marker(u,v,o.kind==='heli'?7.4:2.67,o===meet?'9 • '+meet.name:o===mate?ally.lines?.[floor((S.time-ally.since)/2.45)]||cast[who].name:speech|| (o.fearUntil>S.time?'!':''),o)
+ marker(u,v,o.kind==='heli'?7.4:2.94,o===meet?'9 • '+meet.name:o===mate?ally.lines?.[floor((S.time-ally.since)/2.45)]||cast[who].name:speech|| (o.fearUntil>S.time?'!':''),o)
  }
  for(let o of [...activeFinds(),...placed,...(stashRoom()?[{x:14,y:14}]:[]),...(j?.phase==='bags'?j.bags.filter(o=>!o.taken):[])]){
  pos(cell(o.x),cell(o.y));box(0,.35,0,.95,.7,.72,0xb36542);box(0,.38,0,.16,.78,.76,yellow);marker(ox,oz,1.2,'◆')}
@@ -3164,8 +3203,13 @@ function render(){
  pos();for(let o of bullets)if(o.end>S.time)tube(cell(o.x),1,cell(o.y),cell(o.tx),1,cell(o.ty),.04,.04,yellow,4,-1);
  for(let o of particles)ball(cell(o.x),.54,cell(o.y),.5,.7,.5,hex(o.c),5,3);
  if(a.car)car3(px,pz,PI-d*PI/2,a.car);
- else monkey3(px,pz,theta,S.active,person().color,abs(px-cell(a.x))+abs(pz-cell(a.y))>.07?1:0,a,true);
- paint(batch);ctx.putImageData(img,0,0);ctx.save();signage();
+ else monkey3(px,pz,theta+(photo?-.24:0),S.active,person().color,abs(px-cell(a.x))+abs(pz-cell(a.y))>.07?1:0,a,true);
+ paint(batch);// Granulação e luz quente
+ for(let i=0;i<pixels.length;i++){
+ let v=pixels[i],grain=((Math.imul(i^(i>>>7),1597334677)>>>28)-7)*.68;
+ let r=min(255,max(0,(v&255)*(dusk?1.115:1.025)+grain)),g=min(255,max(0,(v>>8&255)+grain)),b=min(255,max(0,(v>>16&255)*(dusk?.87:1)+grain));
+ pixels[i]=0xff000000|(b<<16)|(g<<8)|r}
+ ctx.putImageData(img,0,0);ctx.save();signage();if(photo){ctx.restore();return}
  for(let {X,Y,k,msg,o} of signals){
  if(X<0||X>=w||Y<0||Y>=h||depth[floor(Y)*w+floor(X)]>k*1.06)continue;
  if(o&&o!==meet&&o!==mate){
@@ -3185,7 +3229,7 @@ function render(){
  ctx.restore()
 }
 function active(){return free&&!race&&!S.special&&!S.battle&&!cab&&!S.defeat&&!switching}
-function key(k){if(k==='f')free=!free;if(!active())return;if(k==='c'){view=(view+1)%3;tilt=0}if(k==='z'||k==='x')theta+=(k==='z'?1:-1)*PI/2}
+function key(k){if(k==='f')free=!free;if(!active())return;if(k==='p')portrait3=!portrait3;if(k==='c'){portrait3=false;view=(view+1)%3;tilt=0}if(k==='z'||k==='x')theta+=(k==='z'?1:-1)*PI/2}
 function turn(d){return d<0||!active()?d:((d-Math.round(theta/(PI/2)))%4+4)%4}
 C.addEventListener('pointerdown',e=>{if(active()){dragged=false;pan=[e.clientX,e.clientY,theta,tilt]}});
 window.addEventListener('pointermove',e=>{if(!pan)return;let dx=e.clientX-pan[0],dy=e.clientY-pan[1];if(abs(dx)+abs(dy)>4)dragged=true;if(dragged){theta=pan[2]+dx*.007;tilt=clamp(pan[3]+dy*.004,-.17,.64)}});
